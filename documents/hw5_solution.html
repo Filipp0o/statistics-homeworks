@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Numerical Riemann and Lebesgue integration, and computation of the standard normal cumulative distribution function.">
+<title>Homework 5 · Integration and the Normal CDF</title>
+<style>
+:root{--ink:#173638;--muted:#536863;--teal:#137b70;--mint:#d1eee4;--rust:#a4482c;--paper:#f5f4ed;--panel:#fffef9;--line:#d8e1d6;--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 var(--sans)}
+a{color:var(--teal);text-underline-offset:4px}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid #ba632c;outline-offset:3px}
+.wrap{width:min(1160px,100% - 64px);margin-inline:auto}
+header{position:sticky;top:0;z-index:5;background:#f5f4edf2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.header-inner{height:66px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-size:11px;font-weight:750;letter-spacing:.14em}
+.brand i{display:grid;place-items:center;width:34px;height:34px;background:var(--ink);border-radius:50%;color:white;font:italic 18px var(--serif);letter-spacing:0}
+.previous{display:flex;gap:20px;align-items:center;font-size:11px}
+.previous a{color:var(--muted);text-decoration:none;font-weight:650}
+.previous span{border-left:1px solid var(--line);padding-left:18px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:52px;align-items:center;padding:65px 0 52px}
+.eyebrow{color:var(--teal);font-size:11px;letter-spacing:.13em;font-weight:750;text-transform:uppercase}
+h1,h2{font:400 clamp(2.5rem,5.7vw,5.05rem)/1.02 var(--serif);letter-spacing:-.045em;margin:0 0 20px}
+h2{font-size:clamp(2.15rem,4.2vw,3.35rem);margin-bottom:15px}
+h1 em{color:var(--teal)}
+h3{font-size:17px;line-height:1.3;margin:0 0 12px}
+p{margin:0 0 13px}
+.hero .intro{color:var(--muted);max-width:460px;font-size:16px}
+.hero-author{margin-top:20px;font-size:12px;color:var(--muted)}
+.hero-card{background:#193b3d;color:#f2f7ee;border-radius:13px;padding:24px 26px 20px;box-shadow:0 12px 32px #193b3d19}
+.hero-card .eyebrow{color:#a8dacc}
+.hero-card h3{font:400 25px/1.2 var(--serif)}
+.hero-card p:last-child{margin:8px 0 0;font-size:11px;color:#c6ddd2}
+.hero-card canvas{height:172px}
+.jump{display:flex;gap:29px;flex-wrap:wrap;border-block:1px solid var(--line);padding:15px 0;font-size:12px;font-weight:650}
+.jump a{text-decoration:none}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+.section-intro{color:var(--muted);max-width:690px;margin-bottom:22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;min-width:0}
+.tint{background:#e8efe5}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:19px}
+.split p:last-child,.panel p:last-child{margin-bottom:0}
+.equation{font:19px/1.7 var(--serif);overflow-x:auto;padding:5px 0;margin:9px 0}
+.fine{font-size:12px;color:var(--muted);line-height:1.55}
+.controls{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:135px}
+.field.wide{flex:2;min-width:220px}
+label{font-size:12px;font-weight:700}
+select,input[type=number]{width:100%;min-width:0;border:1px solid #bfcfc2;border-radius:6px;background:#fffef9;color:var(--ink);padding:9px 11px}
+button{color:var(--teal);border:1px solid #a9c8bc;border-radius:6px;background:var(--panel);padding:8px 13px;cursor:pointer;font-size:12px;font-weight:700}
+button:hover{background:#e4f2e9}
+button:disabled{opacity:.6;cursor:wait}
+.error{color:#a13927;font-size:12px;margin-top:8px}
+.error:empty{display:none}
+.sample-title{margin:20px 0 12px;font-size:14px}
+.sample-title strong{font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 18px}
+.metric{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:14px 16px;min-width:0}
+.metric small{display:block;color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.03em}
+.metric strong{display:block;font:400 clamp(20px,2.8vw,31px)/1.2 var(--serif);margin:7px 0 5px;overflow-wrap:anywhere}
+.metric span{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+canvas{width:100%;height:224px;display:block}
+.chart-title{margin-bottom:8px}
+.chart-note{font-size:11px;color:var(--muted);margin-top:9px}
+.callout{border-left:3px solid var(--teal);background:#e9f1e7;padding:14px 17px;margin:16px 0 19px;border-radius:0 7px 7px 0;font-size:13px}
+.callout p:last-child{margin-bottom:0}
+.table-wrap{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #e6ebe2}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;font-weight:700;background:#ebf0e8;color:var(--muted)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:#f4f6ef}
+tbody tr.current td{background:#ddf0e6;font-weight:650}
+.table-title{margin:22px 0 10px}
+.timing{margin-top:17px;display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.timing output{font-size:12px;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:8px;margin-top:17px;padding:13px 16px;background:var(--panel)}
+summary{cursor:pointer;font-weight:700;font-size:13px}
+details>div{margin-top:12px}
+.cdf-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.cdf-grid .metrics{grid-template-columns:1fr 1fr}
+.cdf-grid .metric strong{font-size:23px}
+.cdf-grid canvas{height:236px}
+.sources{padding-left:18px;margin:0;font-size:12px;color:var(--muted)}
+.sources li{margin:5px 0}
+footer{padding:22px 0 34px;display:flex;justify-content:space-between;gap:20px;font-size:11px;color:var(--muted)}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:840px){.wrap{width:calc(100% - 36px)}.hero{gap:25px;padding:42px 0}.previous{gap:12px}.previous span{display:none}.panel{padding:17px}}
+@media(max-width:640px){.hero,.split,.cdf-grid{grid-template-columns:1fr}.hero{padding:32px 0 26px}.hero-card{padding:20px}.header-inner{height:59px}.previous a:nth-child(-n+3){display:none}.jump{gap:17px}.metrics{grid-template-columns:1fr 1fr;gap:8px}.metrics .metric:last-child:nth-child(3){grid-column:1/-1}.metric{padding:12px}.field,.field.wide{min-width:0;flex-basis:100%}.controls{gap:11px}section{padding:34px 0}canvas{height:205px}th,td{padding:8px 10px}.cdf-grid .metric strong{font-size:20px}}
+@media(max-width:520px){.cdf-grid .metrics{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{header,.jump,.timing,footer button{display:none}.wrap{width:100%}body{background:white;font-size:11px}.hero{padding:14px 0;gap:16px}.hero-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:42px}h2{font-size:30px}section{padding:20px 0}.panel,.metric,canvas{break-inside:avoid}.table-wrap{overflow:visible}table{white-space:normal;font-size:9px}th,td{padding:5px}details{display:none}}
+
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="wrap header-inner">
+    <a class="brand" href="#top"><i aria-hidden="true">ff</i> STATISTICS</a>
+    <nav class="previous" aria-label="Previous homework">
+      <a href="hw1_1_solution.html">HW 1.1</a><a href="hw1_2_solution.html">HW 1.2</a>
+      <a href="hw2_solution.html">HW 2</a><a href="hw3_solution.html">HW 3</a>
+      <a href="hw4_solution.html">HW 4</a><span>Filippo Ferretti</span>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Homework 05 · Statistics</p>
+      <h1>Integration &amp;<br>the <em>normal CDF.</em></h1>
+      <p class="intro">Compare partitions of the domain and of the range, then use numerical integration and special functions to compute Gaussian probabilities.</p>
+      <p class="hero-author">Filippo Ferretti</p>
+    </div>
+    <div class="hero-card">
+      <p class="eyebrow">Standard normal density</p>
+      <h3>Area to the left of z</h3>
+      <canvas id="hero-density" role="img" aria-label="Normal density shaded to the left of z = 1.53."></canvas>
+      <p>Φ(1.53) ≈ 0.93699</p>
+    </div>
+  </div>
+  <nav class="jump" aria-label="Homework sections">
+    <a href="#integration">Exercise 1 · Integration</a>
+    <a href="#normal">Exercise 2 · Normal CDF</a>
+  </nav>
+  <noscript><p class="callout">Enable JavaScript to run the numerical experiments. The definitions and derivations are readable below.</p></noscript>
+
+  <section id="integration" aria-labelledby="integration-title">
+    <p class="eyebrow">Exercise 1</p>
+    <h2 id="integration-title">Riemann and Lebesgue integration</h2>
+    <p class="section-intro">The domain method weighs sampled heights by interval widths. The range method weighs height bands by the lengths of their preimages. The experiments compare both with an independent integral value.</p>
+    <div class="split">
+      <article class="panel">
+        <h3>Domain partition</h3>
+        <p>Split [a, b] into n equal intervals, each of width Δx = (b − a)/n. Use the midpoint xⱼ of each interval as its tag.</p>
+        <div class="equation">R<sub>n</sub> = Δx · Σ f(xⱼ)</div>
+        <p class="fine">The pathological examples also allow explicitly irrational tags, one inside each interval.</p>
+      </article>
+      <article class="panel">
+        <h3>Range partition</h3>
+        <p>Split the values into n bins Bⱼ = [yⱼ, yⱼ₊₁), with the final bin including the maximum. Use each bin’s midpoint cⱼ.</p>
+        <div class="equation">L<sub>n</sub> = Σ cⱼ · λ(f⁻¹(Bⱼ))</div>
+        <p class="fine">Here λ is Lebesgue measure. For interior bins the weight is S(yⱼ) − S(yⱼ₊₁), where S(y) = λ({x : f(x) ≥ y}). The last weight includes any mass at the maximum.</p>
+      </article>
+    </div>
+
+    <div class="panel tint">
+      <div class="controls">
+        <div class="field wide"><label for="function">Function</label><select id="function"></select></div>
+        <div class="field"><label for="resolution">Intervals and height bins</label><input id="resolution" type="number" min="4" max="2048" step="1" value="33"></div>
+        <div class="field" id="tag-control" hidden><label for="tags">Domain tags</label><select id="tags"><option value="rational">Rational midpoints</option><option value="irrational">Irrational tags</option></select></div>
+      </div>
+      <p class="error" id="integration-error" role="alert"></p>
+      <p class="fine" style="margin-top:10px">Use an integer from 4 to 2,048. For Dirichlet and Thomae, the range method uses exact level-set weights.</p>
+    </div>
+
+    <p class="sample-title"><strong id="function-expression"></strong> <span class="fine" id="function-type"></span></p>
+    <div class="metrics" aria-live="polite">
+      <div class="metric"><small>DOMAIN ESTIMATE</small><strong id="domain-value">—</strong><span id="domain-error">—</span></div>
+      <div class="metric"><small>RANGE ESTIMATE</small><strong id="range-value">—</strong><span id="range-error">—</span></div>
+      <div class="metric"><small>REFERENCE INTEGRAL</small><strong id="integral-value">—</strong><span id="integral-description">—</span></div>
+    </div>
+
+    <div class="split">
+      <article class="panel">
+        <h3 class="chart-title">Partition in x</h3>
+        <canvas id="domain-chart" role="img" aria-label="Domain samples and midpoint rectangles."></canvas>
+        <p class="chart-note" id="domain-caption"></p>
+      </article>
+      <article class="panel">
+        <h3 class="chart-title">Preimage length by height</h3>
+        <canvas id="range-chart" role="img" aria-label="Preimage lengths for the height bins."></canvas>
+        <p class="chart-note" id="range-caption"></p>
+      </article>
+    </div>
+
+    <div class="callout">
+      <p id="case-preimage"></p><p id="case-conclusion"></p>
+    </div>
+
+    <h3 class="table-title">Convergence for the selected function</h3>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Convergence results">
+      <table>
+        <thead><tr><th scope="col">n</th><th scope="col">Domain sum</th><th scope="col">Absolute error</th><th scope="col">Range sum</th><th scope="col">Absolute error</th></tr></thead>
+        <tbody id="convergence-rows"></tbody>
+      </table>
+    </div>
+    <p class="fine" id="convergence-note" style="margin-top:8px"></p>
+    <div class="timing">
+      <button id="integration-benchmark" type="button">Time both methods</button>
+      <output id="integration-timing" aria-live="polite">The benchmark measures the computation of one estimate and its plot data.</output>
+    </div>
+    <details open>
+      <summary>Results for all eight functions at the selected resolution</summary>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Comparison of all functions">
+        <table>
+          <thead><tr><th scope="col">Function</th><th scope="col">Reference</th><th scope="col">Domain sum</th><th scope="col">Range sum</th><th scope="col">Integral type</th></tr></thead>
+          <tbody id="all-functions"></tbody>
+        </table>
+      </div>
+      <p class="fine" style="margin-top:8px">The table uses rational midpoints for the two pathological examples. The Dirichlet reference is its Lebesgue integral.</p>
+    </details>
+    <div class="split" style="margin-top:20px">
+      <article class="panel">
+        <h3>Accuracy and limits</h3>
+        <p>For a bounded function, replacing each value by the midpoint of its bin changes it by at most Δy/2. The resulting integral error is bounded by (b − a)Δy/2 when preimage lengths are exact. Sinc uses bisection to approximate those lengths.</p>
+        <p>For bounded Riemann-integrable functions, the Riemann and Lebesgue integrals agree. The singular example also has matching improper Riemann and Lebesgue values. Dirichlet shows why a stable result from one choice of tags is insufficient to establish Riemann integrability.</p>
+      </article>
+      <article class="panel">
+        <h3>What the computation costs</h3>
+        <p>The domain sum uses n tags. The range sum uses n bins and n − 1 interior preimage lengths. For sine and the quadratic these lengths have formulas, whereas Sinc uses 44 function calls per interior boundary.</p>
+        <p>Counting hits in the same domain sample would estimate an empirical distribution of heights. The range calculation here uses preimage measures derived from each function, which is essential for the countable exceptional sets.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="normal" aria-labelledby="normal-title">
+    <p class="eyebrow">Exercise 2</p>
+    <h2 id="normal-title">Compute the normal CDF.</h2>
+    <p class="section-intro">For Z ∼ N(0, 1), Φ(z) is the probability that Z ≤ z. Symmetry gives half the area at zero and relates the two tails.</p>
+    <div class="equation">φ(t) = e<sup>−t²/2</sup>/√(2π) &nbsp;·&nbsp; Φ(z) = ∫<sub>−∞</sub><sup>z</sup> φ(t) dt</div>
+
+    <div class="cdf-grid">
+      <article class="panel tint">
+        <h3>Evaluate a probability</h3>
+        <div class="controls">
+          <div class="field"><label for="z-value">z, from −12 to 12</label><input id="z-value" type="number" min="-12" max="12" step="any" value="1.53"></div>
+          <div class="field"><label for="simpson-panels">Simpson subintervals</label><select id="simpson-panels"><option>16</option><option>32</option><option>64</option><option selected>128</option><option>256</option><option>512</option></select></div>
+        </div>
+        <p class="error" id="normal-error" role="alert"></p>
+        <div class="metrics" aria-live="polite">
+          <div class="metric"><small>HYBRID Φ(z)</small><strong id="cdf-value">—</strong><span id="cdf-work">—</span></div>
+          <div class="metric"><small>HYBRID P(Z &gt; z)</small><strong id="upper-value">—</strong><span>Complementary probability</span></div>
+        </div>
+        <p class="fine" id="simpson-value"></p>
+      </article>
+      <article class="panel">
+        <h3>Area under the density</h3>
+        <canvas id="cdf-chart" role="img" aria-label="Area under the standard normal density to the left of the chosen z."></canvas>
+        <p class="chart-note">The plot shows the central window [−4.5, 4.5]. The calculation covers the full distribution.</p>
+      </article>
+    </div>
+
+    <div class="split" style="margin-top:20px">
+      <article class="panel">
+        <h3>Composite Simpson’s rule</h3>
+        <p>Use an even number of subintervals to integrate φ from 0 to |z|, with weights 1, 4, 2, …, 4, 1. Add or subtract the area from 1/2 according to the sign of z.</p>
+        <div class="equation">Φ(z) ≈ ½ + sign(z) · (h/3) Σ wⱼ φ(jh)</div>
+        <p class="fine">The method uses n + 1 density evaluations when z ≠ 0. In the center, its error decreases as O(n⁻⁴) at fixed z before rounding dominates. In the far negative tail, subtracting an area close to 1/2 can overwhelm the small probability.</p>
+      </article>
+      <article class="panel">
+        <h3>Series near zero, continued fraction in the tails</h3>
+        <p>For a = |z| &lt; 2.5, integrate the exponential series term by term. The code updates each term from the previous one and stops when its magnitude drops below 10⁻¹⁷.</p>
+        <div class="equation">Φ(a) − ½ = (1/√(2π)) Σ<sub>k≥0</sub> (−1)<sup>k</sup>a<sup>2k+1</sup> / (2<sup>k</sup> k! (2k+1))</div>
+        <p>For a ≥ 2.5, evaluate the continued fraction backwards to compute the small tail Q(a) directly.</p>
+        <div class="equation">Q(a) = φ(a) / [a + 1/(a + 2/(a + 3/(a + ⋯)))]</div>
+        <p class="fine">The depth is 64 for 2.5 ≤ a &lt; 3, 48 for 3 ≤ a &lt; 5, and 24 farther out. For z &lt; 0, Φ(z) = Q(|z|). For z ≥ 0, Φ(z) = 1 − Q(z), and the upper tail is available directly.</p>
+      </article>
+    </div>
+
+    <h3 class="table-title">Accuracy against reference values</h3>
+    <p class="fine">The NIST web table gives the area A between 0 and |z| to five decimals. The reference column applies Φ(z) = ½ ± A. A separate mpmath calculation of erfc at 70-digit working precision supplies the higher-precision reference used for the error columns.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Normal CDF reference comparison">
+      <table>
+        <thead><tr><th scope="col">z</th><th scope="col">NIST Φ(z)</th><th scope="col">Reference Φ(z)</th><th scope="col">Hybrid Φ(z)</th><th scope="col">Hybrid |error|</th><th scope="col">Simpson Φ(z)</th><th scope="col">Simpson |error|</th></tr></thead>
+        <tbody id="cdf-reference-rows"></tbody>
+      </table>
+    </div>
+    <p class="fine" style="margin-top:8px">A dash indicates a z outside the NIST table. The high-precision values are rounded to JavaScript numbers for comparison. An error shown as 0 means agreement at that precision.</p>
+    <div class="callout"><p id="cdf-accuracy"></p><p id="tail-comparison"></p></div>
+    <div class="timing">
+      <button id="cdf-benchmark" type="button">Time both CDF methods</button>
+      <output id="cdf-timing" aria-live="polite">The benchmark evaluates both methods on the same 16,000 inputs in [−8, 8].</output>
+    </div>
+    <details>
+      <summary>Simpson refinement at z = 1.53</summary>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Simpson refinement">
+        <table><thead><tr><th scope="col">Subintervals</th><th scope="col">Density evaluations</th><th scope="col">Φ(1.53)</th><th scope="col">Absolute error</th></tr></thead><tbody id="simpson-refinement"></tbody></table>
+      </div>
+    </details>
+
+    <div class="split" style="margin-top:20px">
+      <article class="panel">
+        <h3>Why there is no elementary antiderivative</h3>
+        <p>Liouville’s theorem in differential algebra gives a criterion for integrating a rational function times the exponential of a rational function. Applied to e<sup>−x²/2</sup>, an elementary primitive would require a rational function R satisfying R′ − xR = 1.</p>
+        <p>If R had a finite pole of order m, then R′ would have order m + 1 there. The term xR has order at most m, so the pole could not cancel. Thus R would have to be a polynomial. For a nonzero polynomial of degree d, −xR has degree d + 1, which R′ cannot cancel. The zero polynomial also fails the equation.</p>
+        <p>Therefore Φ cannot be elementary. Its derivative is a nonzero constant times the Gaussian integrand, and an elementary Φ would supply an elementary primitive.</p>
+      </article>
+      <article class="panel">
+        <h3>An exact formula using erf</h3>
+        <div class="equation">erf(u) = (2/√π) ∫<sub>0</sub><sup>u</sup> e<sup>−s²</sup> ds</div>
+        <p>Using t = √2 s in the centered Gaussian integral gives the exact identities</p>
+        <div class="equation">Φ(z) = ½[1 + erf(z/√2)]<br>Φ(z) = ½ erfc(−z/√2).</div>
+        <p>Here erfc(u) = 1 − erf(u). The special function gives a name and an exact representation for the integral. A calculator still needs an approximation, and the erfc form makes it possible to evaluate small tail probabilities directly.</p>
+      </article>
+    </div>
+    <details>
+      <summary>References</summary>
+      <div><ul class="sources">
+        <li>Numerical values at five decimals. <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda3671.htm">NIST standard normal table</a></li>
+        <li>Definitions, series and the continued fraction for the complementary error function. <a href="https://dlmf.nist.gov/7.2">DLMF §7.2</a>, <a href="https://dlmf.nist.gov/7.6#E1">§7.6</a>, <a href="https://dlmf.nist.gov/7.9#E1">§7.9</a></li>
+        <li>Liouville’s criterion for an elementary primitive. <a href="https://math.stanford.edu/~conrad/papers/elemint.pdf">Brian Conrad, Impossibility theorems for elementary integration, Theorem 4.4</a></li>
+        <li>Course reading on the normal distribution and evaluation by series. <a href="https://faculty.etsu.edu/gardnerr/4047/notes-Hogg-McKean-Craig/Hogg-McKean-Craig-3-4.pdf">ETSU notes, §3.4</a></li>
+      </ul></div>
+    </details>
+  </section>
+  <footer><span>Filippo Ferretti · Statistics · Homework 5</span><a href="#top">Back to top ↑</a></footer>
+</main>
+<script id="numerical-methods">
+"use strict";
+
+const zeroMeasure = [
+  { lo: 0, hi: 0, weight: 1 },
+  { lo: 1, hi: 1, weight: 0 }
+];
+
+function sinc(x) {
+  return x === 0 ? 1 : x === Math.PI ? 0 : Math.sin(x) / x;
+}
+
+function sincPreimage(y) {
+  let left = 0;
+  let right = Math.PI;
+  for (let i = 0; i < 44; i++) {
+    const middle = (left + right) / 2;
+    if (sinc(middle) >= y) left = middle;
+    else right = middle;
+  }
+  return (left + right) / 2;
+}
+
+const cases = [
+  {
+    id: "sine", title: "Sine", formula: "sin x", interval: "[0, π]", end: Math.PI,
+    max: 1, exact: 2, label: "Proper Riemann and Lebesgue",
+    fn: Math.sin, length: y => 2 * Math.acos(y),
+    preimage: "For 0 < y < 1, sin x ≥ y on [arcsin y, π − arcsin y]. Its length is 2 arccos y.",
+    note: "Both estimates tend to 2. The smooth curve gives second-order convergence for midpoint sums. The range estimate is controlled by the width of the height bins, with more mass in the bins near the peak."
+  },
+  {
+    id: "square", title: "Quadratic", formula: "x²", interval: "[0, 1]", end: 1,
+    max: 1, exact: 1 / 3, exactText: "1/3", label: "Proper Riemann and Lebesgue",
+    fn: x => x * x, length: y => 1 - Math.sqrt(y),
+    preimage: "For 0 < y < 1, the preimage of [y, 1] is [√y, 1], of length 1 − √y.",
+    note: "Both estimates tend to 1/3. The midpoint error is exactly 1/(12n²). The equal-height bins give a different error because x² spends more of the domain near the bottom of its range."
+  },
+  {
+    id: "step", title: "Step function", formula: "1 for x < ½, 3 for x ≥ ½",
+    interval: "[0, 1]", end: 1, max: 3, exact: 2,
+    label: "Proper Riemann and Lebesgue",
+    fn: x => x < 0.5 ? 1 : 3, length: y => y <= 1 ? 1 : 0.5,
+    preimage: "The level sets f = 1 and f = 3 each have length 1/2. A bin receives the mass of every level it contains.",
+    note: "An even domain grid splits at 1/2 and gives 2 exactly. With odd n, the middle tag is at the jump and the estimate is 2 + 1/n. The range bins still converge to 2. Grouping the two exact levels separately would already give 1·½ + 3·½ = 2."
+  },
+  {
+    id: "absolute", title: "Absolute value", formula: "|x − ½|",
+    interval: "[0, 1]", end: 1, max: 0.5, exact: 0.25, exactText: "1/4",
+    label: "Proper Riemann and Lebesgue",
+    fn: x => Math.abs(x - 0.5), length: y => 1 - 2 * y,
+    preimage: "The set |x − 1/2| ≥ y consists of two end intervals. Their total length is 1 − 2y.",
+    note: "Both estimates tend to 1/4. Each range bin has equal preimage length, so its midpoint gives the exact integral when summed over the bins. The domain midpoint rule is exact if the kink falls on a partition boundary."
+  },
+  {
+    id: "sinc", title: "Sinc", formula: "sin(x)/x, with f(0) = 1",
+    interval: "[0, π]", end: Math.PI, max: 1, exact: 1.8519370519824662,
+    exactText: "Si(π)", label: "Proper Riemann and Lebesgue",
+    fn: sinc, length: sincPreimage, inversion: true,
+    preimage: "Sinc decreases from 1 to 0 on [0, π]. For a threshold y, bisect the equation sinc(x) = y and use the resulting x as the preimage length.",
+    note: "Both estimates tend to Si(π), approximately 1.851937052. Each interior range boundary takes 44 function evaluations for bisection. This example makes the cost of measuring preimages visible."
+  },
+  {
+    id: "singular", title: "Integrable singularity", formula: "1/√x",
+    interval: "(0, 1]", end: 1, exact: 2, label: "Improper Riemann and Lebesgue",
+    fn: x => 1 / Math.sqrt(x), length: y => y <= 1 ? 1 : 1 / (y * y),
+    preimage: "For y > 1, 1/√x ≥ y exactly when 0 < x ≤ 1/y². For y ≤ 1 the preimage has length 1.",
+    note: "The integrand is unbounded near zero. The domain method uses interior midpoints and converges to the improper integral 2. The range method clips the height at H = √n. The omitted area is 1/H, and the binning error for the clipped function is at most H/(2n). Both errors vanish as n grows."
+  },
+  {
+    id: "dirichlet", title: "Dirichlet", formula: "1 on ℚ, 0 on ℝ ∖ ℚ",
+    interval: "[0, 1]", end: 1, max: 1, exact: 0,
+    label: "Lebesgue only", rational: true, atoms: zeroMeasure,
+    preimage: "The rationals are countable and have measure zero. The set of irrational inputs has length 1.",
+    note: "Every subinterval contains both kinds of input, so every lower Darboux sum is 0 and every upper sum is 1. Rational tags always produce 1 and irrational tags always produce 0. Neither sequence establishes a Riemann integral. The Lebesgue integral is 0."
+  },
+  {
+    id: "thomae", title: "Thomae", formula: "1/q at reduced p/q, 0 on irrationals",
+    interval: "[0, 1]", end: 1, max: 1, exact: 0,
+    label: "Proper Riemann and Lebesgue", rational: true, atoms: zeroMeasure,
+    preimage: "The union of the positive level sets is countable. Their total measure is zero, so they contribute zero to the Lebesgue sum.",
+    note: "For each positive ε, only finitely many points have value ≥ ε. This makes Thomae continuous at irrational inputs and discontinuous only at rationals, a null set. The Riemann and Lebesgue integrals are both 0. The rational-tag sums tend to 0 as the grid is refined, while irrational-tag sums are already 0."
+  }
+];
+
+function gcd(a, b) {
+  while (b !== 0) {
+    const remainder = a % b;
+    a = b;
+    b = remainder;
+  }
+  return a;
+}
+
+function domainSum(example, n, irrational = false) {
+  const width = example.end / n;
+  const samples = [];
+  let total = 0;
+  const offset = irrational && example.rational ? Math.SQRT2 / 2 : 0.5;
+  for (let i = 0; i < n; i++) {
+    const x = (i + offset) * example.end / n;
+    let y;
+    if (!example.rational) y = example.fn(x);
+    else if (irrational) y = 0;
+    else if (example.id === "dirichlet") y = 1;
+    else y = gcd(2 * i + 1, 2 * n) / (2 * n);
+    total += y;
+    samples.push({ x, y });
+  }
+  return { value: width * total, samples, width };
+}
+
+function rangeSum(example, n) {
+  if (example.atoms) return { value: 0, bins: example.atoms, width: 0, height: 1, bound: 0 };
+  const height = example.max ?? Math.sqrt(n);
+  const width = height / n;
+  const bins = [];
+  let previous = example.end;
+  let total = 0;
+  for (let i = 0; i < n; i++) {
+    const lo = i * height / n;
+    const hi = (i + 1) * height / n;
+    // The last bin includes the maximum, including any mass at the clipping height.
+    const next = i === n - 1 ? 0 : example.length(hi);
+    const weight = previous - next;
+    bins.push({ lo, hi, weight });
+    total += (lo + hi) / 2 * weight;
+    previous = next;
+  }
+  const bound = width * example.end / 2 + (example.id === "singular" ? 1 / height : 0);
+  return { value: total, bins, width, height, bound };
+}
+
+const normalScale = 1 / Math.sqrt(2 * Math.PI);
+const normalDensity = x => normalScale * Math.exp(-x * x / 2);
+
+function centralSeries(a) {
+  let term = a;
+  let sum = a;
+  let compensation = 0;
+  let terms = 1;
+  for (let k = 1; k < 100; k++) {
+    term *= (-a * a / (2 * k)) * (2 * k - 1) / (2 * k + 1);
+    if (Math.abs(term) < 1e-17) break;
+    const corrected = term - compensation;
+    const next = sum + corrected;
+    compensation = (next - sum) - corrected;
+    sum = next;
+    terms++;
+  }
+  return { area: sum * normalScale, terms };
+}
+
+function normalHybrid(z) {
+  const a = Math.abs(z);
+  let q;
+  let work;
+  let method;
+  if (a < 2.5) {
+    const result = centralSeries(a);
+    q = 0.5 - result.area;
+    work = result.terms;
+    method = "Erf series terms";
+  } else {
+    const depth = a < 3 ? 64 : a < 5 ? 48 : 24;
+    let denominator = a;
+    for (let k = depth; k >= 1; k--) denominator = a + k / denominator;
+    q = normalDensity(a) / denominator;
+    work = depth;
+    method = "Continued-fraction levels";
+  }
+  return { cdf: z < 0 ? q : 1 - q, upper: z < 0 ? 1 - q : q, smallTail: q, work, method };
+}
+
+function normalSimpson(z, n) {
+  const a = Math.abs(z);
+  if (a === 0) return 0.5;
+  const h = a / n;
+  let sum = normalDensity(0) + normalDensity(a);
+  for (let i = 1; i < n; i++) {
+    sum += (i % 2 === 0 ? 2 : 4) * normalDensity(i * h);
+  }
+  return 0.5 + Math.sign(z) * h * sum / 3;
+}
+
+</script>
+<script id="reference-values" type="application/json">[{"z":-12,"nist":null,"ref":1.776482112077679e-33},{"z":-8,"nist":null,"ref":6.220960574271784e-16},{"z":-6,"nist":null,"ref":9.86587645037698e-10},{"z":-4,"nist":3e-05,"ref":3.1671241833119924e-05},{"z":-3,"nist":0.00135,"ref":0.0013498980316300946},{"z":-2,"nist":0.02275,"ref":0.02275013194817921},{"z":-1.96,"nist":0.025,"ref":0.024997895148220435},{"z":-1.53,"nist":0.06301,"ref":0.06300836446397842},{"z":-1,"nist":0.15866,"ref":0.15865525393145705},{"z":-0.5,"nist":0.30854,"ref":0.3085375387259869},{"z":0,"nist":0.5,"ref":0.5},{"z":0.5,"nist":0.69146,"ref":0.6914624612740131},{"z":1,"nist":0.84134,"ref":0.8413447460685429},{"z":1.53,"nist":0.93699,"ref":0.9369916355360216},{"z":1.96,"nist":0.975,"ref":0.9750021048517795},{"z":2,"nist":0.97725,"ref":0.9772498680518208},{"z":3,"nist":0.99865,"ref":0.9986501019683699},{"z":4,"nist":0.99997,"ref":0.9999683287581669},{"z":6,"nist":null,"ref":0.9999999990134123},{"z":8,"nist":null,"ref":0.9999999999999993},{"z":12,"nist":null,"ref":1.0}]</script>
+<script id="homework-interface">
+"use strict";
+
+const $ = id => document.getElementById(id);
+const reference = JSON.parse($("reference-values").textContent);
+const ink = "#173638";
+const teal = "#137b70";
+const copper = "#bf6742";
+
+const put = (id, value) => { $(id).textContent = value; };
+
+function format(value, precision = 9) {
+  if (value === 0) return "0";
+  if (Math.abs(value) < 0.0001) return value.toExponential(3);
+  return Number(value.toPrecision(precision)).toString();
+}
+
+function row(body, cells, active = false) {
+  const tr = document.createElement("tr");
+  if (active) tr.className = "current";
+  for (const value of cells) {
+    const td = document.createElement("td");
+    td.textContent = value;
+    tr.append(td);
+  }
+  body.append(tr);
+}
+
+function makePlot(id, xMin, xMax, yMax, xLabel, yLabel, dark = false) {
+  const canvas = $(id);
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (w === 0 || h === 0) return null;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(w * ratio);
+  canvas.height = Math.round(h * ratio);
+  const c = canvas.getContext("2d");
+  c.scale(ratio, ratio);
+  const left = 43;
+  const right = w - 14;
+  const top = 20;
+  const base = h - 37;
+  const X = x => left + (x - xMin) / (xMax - xMin) * (right - left);
+  const Y = y => base - y / yMax * (base - top);
+  c.font = "10px system-ui";
+  c.fillStyle = dark ? "#b4d4c9" : "#536863";
+  c.textAlign = "right";
+  for (let i = 0; i <= 4; i++) {
+    const value = yMax * i / 4;
+    const y = Y(value);
+    c.strokeStyle = dark ? "#ffffff23" : "#dce5dc";
+    c.beginPath();
+    c.moveTo(left, y);
+    c.lineTo(right, y);
+    c.stroke();
+    c.fillText(format(value, 3), left - 6, y + 3);
+  }
+  c.textAlign = "center";
+  for (let i = 0; i <= 4; i++) {
+    const value = xMin + (xMax - xMin) * i / 4;
+    c.fillText(format(value, 3), X(value), base + 15);
+  }
+  c.fillText(xLabel, (left + right) / 2, h - 3);
+  c.textAlign = "left";
+  c.fillText(yLabel, left, 11);
+  return { c, X, Y, left, right, top, base };
+}
+
+function drawCurve(plot, values, color, width = 2) {
+  const { c, X, Y } = plot;
+  c.beginPath();
+  values.forEach(([x, y], i) => {
+    if (i === 0) c.moveTo(X(x), Y(y));
+    else c.lineTo(X(x), Y(y));
+  });
+  c.strokeStyle = color;
+  c.lineWidth = width;
+  c.stroke();
+}
+
+function clipPlot(plot) {
+  const { c, left, right, top, base } = plot;
+  c.save();
+  c.beginPath();
+  c.rect(left, top, right - left, base - top + 1);
+  c.clip();
+}
+
+function drawDomain(example, domain) {
+  let high = example.max ?? Math.max(...domain.samples.map(s => s.y));
+  high *= 1.08;
+  const plot = makePlot("domain-chart", 0, example.end, high, "domain x", "f(x)");
+  if (!plot) return;
+  const { c, X, Y, base } = plot;
+  clipPlot(plot);
+  c.fillStyle = "#87c8b572";
+  domain.samples.forEach((s, i) => {
+    const left = X(i * domain.width);
+    const right = X((i + 1) * domain.width);
+    c.fillRect(left, Y(s.y), Math.max(0.5, right - left - 0.3), base - Y(s.y));
+  });
+  if (example.id === "dirichlet") {
+    c.setLineDash([4, 4]);
+    drawCurve(plot, [[0, 0], [1, 0]], copper);
+    drawCurve(plot, [[0, 1], [1, 1]], copper);
+    c.setLineDash([]);
+  } else if (example.id === "thomae") {
+    for (let q = 1; q <= 18; q++) {
+      for (let p = 0; p <= q; p++) {
+        if (gcd(p, q) !== 1) continue;
+        c.fillStyle = copper;
+        c.beginPath();
+        c.arc(X(p / q), Y(1 / q), 2, 0, 2 * Math.PI);
+        c.fill();
+      }
+    }
+  } else if (example.id === "step") {
+    drawCurve(plot, [[0, 1], [0.5, 1], [0.5, 3], [1, 3]], ink);
+  } else {
+    const start = example.id === "singular" ? example.end / 300 : 0;
+    const values = Array.from({ length: 301 }, (_, i) => {
+      const x = start + (example.end - start) * i / 300;
+      return [x, example.fn(x)];
+    });
+    drawCurve(plot, values, ink);
+  }
+  if (domain.samples.length <= 100) {
+    c.fillStyle = teal;
+    for (const s of domain.samples) {
+      c.beginPath();
+      c.arc(X(s.x), Y(s.y), 2.4, 0, 2 * Math.PI);
+      c.fill();
+    }
+  }
+  c.restore();
+}
+
+function drawRange(example, range) {
+  const high = Math.max(...range.bins.map(b => b.weight)) * 1.08;
+  const plot = makePlot("range-chart", 0, range.height, high, "function height y", "length");
+  if (!plot) return;
+  const { c, X, Y, base } = plot;
+  c.fillStyle = teal;
+  for (const bin of range.bins) {
+    if (bin.lo === bin.hi) {
+      c.fillRect(X(bin.lo), Y(bin.weight), 5, base - Y(bin.weight));
+    } else {
+      c.fillRect(X(bin.lo), Y(bin.weight), Math.max(0.5, X(bin.hi) - X(bin.lo) - 0.4), base - Y(bin.weight));
+    }
+  }
+}
+
+function drawNormal(id, z, dark = false) {
+  const low = -4.5;
+  const high = 4.5;
+  const plot = makePlot(id, low, high, 0.43, "z", "φ(z)", dark);
+  if (!plot) return;
+  const { c, X, Y, base } = plot;
+  const cut = Math.min(z, high);
+  if (cut > low) {
+    c.beginPath();
+    c.moveTo(X(low), base);
+    for (let i = 0; i <= 160; i++) {
+      const t = low + (cut - low) * i / 160;
+      c.lineTo(X(t), Y(normalDensity(t)));
+    }
+    c.lineTo(X(cut), base);
+    c.closePath();
+    c.fillStyle = dark ? "#94d2bd72" : "#9bd2c294";
+    c.fill();
+  }
+  const points = Array.from({ length: 181 }, (_, i) => {
+    const x = low + (high - low) * i / 180;
+    return [x, normalDensity(x)];
+  });
+  drawCurve(plot, points, dark ? "#d8f1e5" : teal);
+  if (z >= low && z <= high) {
+    c.setLineDash([4, 4]);
+    drawCurve(plot, [[z, 0], [z, normalDensity(z)]], dark ? "#f5ba93" : copper, 1.6);
+    c.setLineDash([]);
+  }
+}
+
+for (const example of cases) {
+  const opt = document.createElement("option");
+  opt.value = example.id;
+  opt.textContent = example.title + " · " + example.formula;
+  $("function").append(opt);
+}
+
+let integrationState = null;
+let cdfState = null;
+let timingSink = 0;
+const integrationHint = "The benchmark measures the computation of one estimate and its plot data.";
+const normalHint = "The benchmark evaluates both methods on the same 16,000 inputs in [−8, 8].";
+
+function updateIntegration() {
+  const input = $("resolution");
+  const n = input.valueAsNumber;
+  const example = cases.find(item => item.id === $("function").value);
+  $("tag-control").hidden = !example.rational;
+  if (!Number.isInteger(n) || n < 4 || n > 2048) {
+    put("integration-error", "Enter an integer from 4 to 2,048.");
+    return;
+  }
+  put("integration-error", "");
+  const irrational = example.rational && $("tags").value === "irrational";
+  const domain = domainSum(example, n, irrational);
+  const range = rangeSum(example, n);
+  integrationState = { example, n, irrational, domain, range };
+  put("function-expression", "f(x) = " + example.formula + " on " + example.interval);
+  put("function-type", "· " + example.label);
+  put("domain-value", format(domain.value));
+  const domainError = example.id === "dirichlet" ? "Difference from Lebesgue value" : "Absolute error";
+  put("domain-error", domainError + "  " + format(Math.abs(domain.value - example.exact), 4));
+  put("range-value", format(range.value));
+  put("range-error", "Absolute error  " + format(Math.abs(range.value - example.exact), 4));
+  put("integral-value", example.exactText ?? format(example.exact));
+  put("integral-description", example.id === "sinc" ? "≈ " + format(example.exact, 12) : example.label);
+  let caption = n + " midpoint evaluations. The shaded rectangles have width " + format(domain.width, 4) + ".";
+  if (example.rational) {
+    caption = n + " " + (irrational ? "symbolically irrational tags. " : "rational midpoint tags. ");
+    caption += example.id === "dirichlet"
+      ? "The dashed lines represent the two dense levels."
+      : "Orange dots show reduced rationals with denominator ≤ 18.";
+  }
+  if (example.id === "singular") caption += " The curve is clipped by the plot window near zero.";
+  put("domain-caption", caption);
+  let rangeCaption = n + " bins of width " + format(range.width, 4) + ". Total preimage length " + format(example.end, 6) + ".";
+  if (example.inversion) rangeCaption += " " + (n - 1) * 44 + " function calls for the interior boundaries.";
+  if (example.atoms) rangeCaption = "The zero level has length 1. All positive levels together have length 0.";
+  if (example.id === "singular") rangeCaption += " Clipping height H ≈ " + format(range.height, 5) + ".";
+  put("range-caption", rangeCaption);
+  put("case-preimage", example.preimage);
+  put("case-conclusion", example.note);
+  drawDomain(example, domain);
+  drawRange(example, range);
+
+  const conv = $("convergence-rows");
+  conv.replaceChildren();
+  const sizes = [...new Set([5, 9, 17, 33, 65, 129, 257, n])].sort((a, b) => a - b);
+  for (const k of sizes) {
+    const d = domainSum(example, k, irrational).value;
+    const r = rangeSum(example, k).value;
+    row(conv, [k, format(d), format(Math.abs(d - example.exact), 4),
+      format(r), format(Math.abs(r - example.exact), 4)], n === k);
+  }
+  let convergenceNote = "Highlighted row shows the selected resolution.";
+  if (example.id === "dirichlet") convergenceNote += " Both differences are measured against the Lebesgue integral 0.";
+  else if (!example.inversion && !example.atoms) convergenceNote += " The range error bound at this resolution is " + format(range.bound, 5) + ".";
+  put("convergence-note", convergenceNote);
+  const all = $("all-functions");
+  all.replaceChildren();
+  for (const item of cases) {
+    row(all, [item.title, item.exactText ?? format(item.exact),
+      format(domainSum(item, n).value), format(rangeSum(item, n).value), item.label], item === example);
+  }
+  put("integration-timing", integrationHint);
+}
+
+function updateNormal() {
+  const z = $("z-value").valueAsNumber;
+  const n = Number($("simpson-panels").value);
+  if (!Number.isFinite(z) || z < -12 || z > 12) {
+    put("normal-error", "Enter a number from −12 to 12.");
+    return;
+  }
+  put("normal-error", "");
+  cdfState = { z, n };
+  const result = normalHybrid(z);
+  const simpson = normalSimpson(z, n);
+  put("cdf-value", format(result.cdf, 16));
+  put("upper-value", format(result.upper, 16));
+  put("cdf-work", result.method + "  " + result.work);
+  let simpsonDescription = "Simpson Φ(z) ≈ " + format(simpson, 16) + " with ";
+  simpsonDescription += z === 0 ? "0 density evaluations by symmetry." : (n + 1) + " density evaluations.";
+  if (simpson < 0 || simpson > 1) simpsonDescription += " Rounding and quadrature error put this estimate outside [0, 1].";
+  put("simpson-value", simpsonDescription);
+  $("cdf-chart").setAttribute("aria-label", "Normal density shaded up to z = " + z + " inside the window −4.5 to 4.5.");
+  drawNormal("cdf-chart", z);
+  const table = $("cdf-reference-rows");
+  table.replaceChildren();
+  let maxHybrid = 0;
+  let maxSimpson = 0;
+  let worstNist = 0;
+  for (const point of reference) {
+    const cdf = normalHybrid(point.z).cdf;
+    const baseline = normalSimpson(point.z, n);
+    const error = Math.abs(cdf - point.ref);
+    const baselineError = Math.abs(baseline - point.ref);
+    maxHybrid = Math.max(maxHybrid, error);
+    maxSimpson = Math.max(maxSimpson, baselineError);
+    if (point.nist !== null) worstNist = Math.max(worstNist, Math.abs(cdf - point.nist));
+    row(table, [point.z, point.nist === null ? "—" : point.nist.toFixed(5),
+      format(point.ref, 16), format(cdf, 16), format(error, 4),
+      format(baseline, 16), format(baselineError, 4)]);
+  }
+  put("cdf-accuracy", "On these points, the maximum absolute error is " + format(maxHybrid, 4) +
+    " for the hybrid and " + format(maxSimpson, 4) + " for Simpson with " + n +
+    " subintervals. The largest difference from the rounded NIST values is " + format(worstNist, 4) + ".");
+  const tail = reference.find(point => point.z === -8);
+  const tailEstimate = normalHybrid(-8).cdf;
+  const simpsonTail = normalSimpson(-8, n);
+  put("tail-comparison", "At z = −8, the reference is " + format(tail.ref, 7) +
+    ". The relative error is " + format(Math.abs(tailEstimate - tail.ref) / tail.ref, 4) +
+    " for the hybrid and " + format(Math.abs(simpsonTail - tail.ref) / tail.ref, 4) +
+    " for Simpson. Relative error matters when the probability is this small.");
+  put("cdf-timing", normalHint);
+}
+
+function profile(compute, count) {
+  for (let i = 0; i < Math.min(1000, count); i++) timingSink += compute(i);
+  const times = [];
+  for (let batch = 0; batch < 3; batch++) {
+    let check = 0;
+    const start = performance.now();
+    for (let i = 0; i < count; i++) check += compute(i);
+    times.push(1000 * (performance.now() - start) / count);
+    timingSink = check;
+  }
+  times.sort((a, b) => a - b);
+  return times[1];
+}
+
+$("integration-benchmark").addEventListener("click", () => {
+  if (!integrationState || $("integration-error").textContent) return;
+  const { example, n, irrational } = integrationState;
+  const calls = Math.max(12, Math.min(2000, Math.ceil(60000 / n)));
+  const domainTime = profile(() => domainSum(example, n, irrational).value, calls);
+  const rangeTime = profile(() => rangeSum(example, n).value, calls);
+  put("integration-timing", "Domain " + domainTime.toFixed(2) + " µs · Range " +
+    rangeTime.toFixed(2) + " µs per estimate. Median of three warmed batches of " +
+    calls + " calls on this device.");
+});
+
+$("cdf-benchmark").addEventListener("click", () => {
+  if (!cdfState || $("normal-error").textContent) return;
+  const { n } = cdfState;
+  const points = Array.from({ length: 16000 }, (_, i) => -8 + 16 * i / 15999);
+  const hybridTime = profile(i => normalHybrid(points[i]).cdf, points.length);
+  const simpsonTime = profile(i => normalSimpson(points[i], n), points.length);
+  put("cdf-timing", "Hybrid " + hybridTime.toFixed(2) + " µs · Simpson (" + n + ") " +
+    simpsonTime.toFixed(2) + " µs per value. Median of three warmed batches on this device.");
+});
+
+for (const id of ["function", "resolution", "tags"]) $(id).addEventListener("input", updateIntegration);
+for (const id of ["z-value", "simpson-panels"]) $(id).addEventListener("input", updateNormal);
+
+const refineReference = reference.find(point => point.z === 1.53).ref;
+for (const n of [8, 16, 32, 64, 128, 256, 512]) {
+  const approximation = normalSimpson(1.53, n);
+  row($("simpson-refinement"), [n, n + 1, format(approximation, 16),
+    format(Math.abs(approximation - refineReference), 4)]);
+}
+
+function redraw() {
+  drawNormal("hero-density", 1.53, true);
+  if (integrationState) {
+    drawDomain(integrationState.example, integrationState.domain);
+    drawRange(integrationState.example, integrationState.range);
+  }
+  if (cdfState) drawNormal("cdf-chart", cdfState.z);
+}
+window.addEventListener("resize", redraw);
+updateIntegration();
+updateNormal();
+redraw();
+
+</script>
+</body>
+</html>
