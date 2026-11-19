@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Contingency tables, conditional and marginal frequencies, and Pearson's chi-square test of independence.">
+  <title>Homework 6 · Statistical Independence</title>
+  <style>
+:root {
+  --paper: #f5f4ed;
+  --panel: #fffef9;
+  --ink: #173638;
+  --muted: #536863;
+  --teal: #126c62;
+  --green: #dceee4;
+  --line: #d8e1d6;
+  --serif: Baskervville, Georgia, "Times New Roman", serif;
+  --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 85px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.62 var(--sans); }
+a { color: var(--teal); text-underline-offset: 3px; }
+button, select, input, textarea { font: inherit; }
+:focus-visible { outline: 3px solid #a95233; outline-offset: 3px; }
+h1, h2, h3, p { margin: 0; }
+p + p { margin-top: 10px; }
+.wrap { width: min(1130px, calc(100% - 64px)); margin-inline: auto; }
+.site-header { position: sticky; top: 0; z-index: 2; background: #f5f4edf5; border-bottom: 1px solid var(--line); }
+.header-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); font-size: 11px; font-weight: 750; letter-spacing: .13em; }
+.brand span { display: grid; place-items: center; width: 32px; height: 32px; color: white; background: var(--ink); border-radius: 50%; font: italic 19px var(--serif); letter-spacing: 0; }
+.previous { display: flex; align-items: center; gap: 20px; font-size: 11px; }
+.previous a { text-decoration: none; color: var(--muted); font-weight: 700; }
+.previous a:hover { color: var(--teal); text-decoration: underline; }
+.previous span { border-left: 1px solid var(--line); padding-left: 16px; color: var(--muted); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .86fr); align-items: center; gap: clamp(28px, 5vw, 70px); padding: 62px 0 47px; }
+.eyebrow { color: var(--teal); font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .13em; margin-bottom: 14px; }
+h1, h2 { font: 400 clamp(2rem, 3.7vw, 3.1rem)/1.06 var(--serif); letter-spacing: -.04em; }
+h1 { font-size: clamp(3.25rem, 6.9vw, 5.4rem); line-height: .99; margin-bottom: 21px; }
+h1 em { color: var(--teal); }
+h3 { font-size: 16px; line-height: 1.35; margin-bottom: 8px; }
+.lede { font-size: 16px; color: var(--muted); max-width: 475px; }
+.byline { color: var(--muted); font-size: 12px; margin-top: 20px; }
+.principle { background: #193b3d; color: #edf7ee; border-radius: 11px; padding: clamp(22px, 3.3vw, 36px); }
+.principle h2 { font: 700 12px/1.4 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: #b0dacd; }
+.principle .factor { font: 400 clamp(1.35rem, 2.85vw, 2.16rem)/1.48 var(--serif); letter-spacing: -.01em; margin: 15px 0 16px; }
+.factor span { color: #c3e7d6; }
+.principle p:last-child { font-size: 13px; line-height: 1.65; color: #d5e7dd; }
+.jump { display: flex; flex-wrap: wrap; gap: 10px 25px; padding: 14px 0; border-block: 1px solid var(--line); }
+.jump a { font-size: 12px; font-weight: 700; text-decoration: none; }
+.jump a:hover { text-decoration: underline; }
+.section { padding: 39px 0; border-bottom: 1px solid var(--line); }
+.section-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; }
+.section > h2 { margin-bottom: 16px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-width: 0; padding: 22px; }
+.fine { color: var(--muted); font-size: 12px; line-height: 1.55; }
+.button-group { display: flex; flex-wrap: wrap; gap: 6px; }
+button { padding: 8px 12px; background: var(--panel); color: var(--ink); border: 1px solid #bfcfc2; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 650; line-height: 1.42; }
+button:hover { background: #edf2e8; }
+button[aria-pressed="true"], .primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+button[aria-pressed="true"]:hover, .primary:hover { background: #0a5b52; }
+button:disabled { opacity: .44; cursor: default; }
+.dataset-summary { display: flex; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; align-items: center; }
+.dataset-summary h3 { font-size: 18px; margin-bottom: 4px; }
+.dataset-summary p { color: var(--muted); font-size: 13px; }
+.dataset-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; color: var(--muted); font-size: 12px; }
+.dataset-count strong { font: 400 27px/1.1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
+details { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+summary { cursor: pointer; color: var(--teal); font-weight: 700; font-size: 13px; }
+details form { margin-top: 14px; }
+.editor-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; }
+.editor-options { display: flex; flex-direction: column; gap: 10px; align-items: start; }
+.editor-options .field { width: 100%; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label, .checkbox-label { font-size: 12px; font-weight: 650; }
+.checkbox-label { display: flex; align-items: center; gap: 5px; }
+input[type="checkbox"] { accent-color: var(--teal); }
+select, textarea, input[type="file"] { min-width: 0; max-width: 100%; color: var(--ink); font-size: 13px; }
+select, textarea { padding: 8px 10px; border: 1px solid #bfcfc2; border-radius: 5px; background: #fffef9; }
+textarea { width: 100%; resize: vertical; font: 12px/1.5 "IBM Plex Mono", Consolas, monospace; }
+input::file-selector-button { padding: 6px 8px; margin-right: 6px; border: 1px solid #bfcfc2; border-radius: 5px; background: #eef2e8; color: var(--ink); font: 12px var(--sans); cursor: pointer; }
+#data-help, #editor-status, .form-error { margin-top: 9px; }
+#editor-status:empty, .form-error:empty { display: none; }
+.form-error { font-size: 12px; color: #952c1f; }
+.table-modes button { min-height: 36px; }
+.table-guide { color: var(--muted); font-size: 12px; min-height: 1.6em; margin: 11px 0 13px; }
+.table-scroll { max-width: 100%; overflow: auto; border: 1px solid var(--line); border-radius: 7px; }
+table { width: 100%; border-collapse: collapse; background: var(--panel); font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 13px; text-align: right; border-bottom: 1px solid #e5ebe1; vertical-align: middle; }
+th:first-child { text-align: left; }
+th { font-weight: 650; }
+thead, tfoot, .marginal { background: #edf2e9; }
+thead th, tfoot th { font-size: 12px; }
+table .corner { color: var(--muted); font-size: 11px; }
+table .corner small { display: block; font-size: 10px; font-weight: 400; }
+table .category { max-width: 240px; min-width: 92px; overflow-wrap: anywhere; }
+table .value { font-weight: 650; white-space: nowrap; }
+table .subvalue { display: block; font-size: 10px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+table tbody th { background: #f8f8f1; }
+table tbody td.tint { background: #edf5ef; }
+table tbody td.low { background: #f8eadc; }
+table tbody tr:last-child td, table tbody tr:last-child th { border-bottom: 0; }
+tfoot th, tfoot td { border-top: 1px solid var(--line); border-bottom: 0; }
+.paging { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
+.page-controls { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+.page-controls button { padding: 2px 8px; font-size: 15px; }
+.profiles { margin-top: 15px; }
+.profile-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; align-items: start; }
+.profile-header h3 { margin-bottom: 4px; }
+.profile-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 15px; font-size: 11px; color: var(--muted); margin: 14px 0 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
+.legend-item i { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.profile-bars { display: grid; gap: 6px; }
+.profile-row { display: grid; grid-template-columns: minmax(103px, 155px) minmax(0, 1fr); gap: 11px; align-items: center; }
+.profile-row:last-child { margin-top: 5px; padding-top: 9px; border-top: 1px solid var(--line); }
+.profile-label { font-size: 12px; color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
+.profile-label small { color: var(--muted); font-weight: 400; margin-left: 4px; white-space: nowrap; }
+.bar { display: flex; min-height: 27px; background: #edf2e9; overflow: hidden; border-radius: 4px; }
+.segment { display: grid; place-items: center; min-width: 0; height: 27px; color: #fff; font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.segment.light { color: var(--ink); }
+.profile-axis { display: flex; justify-content: space-between; margin: 6px 0 0 166px; font-size: 10px; color: var(--muted); }
+.threshold select { min-width: 100px; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 13px; }
+.metric { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 15px 17px; min-width: 0; }
+.metric span { display: block; font-size: 11px; color: var(--muted); }
+.metric strong { display: block; margin-top: 4px; font: 400 clamp(1.32rem, 3.2vw, 2.12rem)/1.24 var(--serif); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.verdict { background: #e2efe5; border-left: 3px solid var(--teal); border-radius: 0 8px 8px 0; padding: 16px 19px; margin-bottom: 10px; }
+.verdict[data-status="limited"] { background: #f6e9db; border-color: #a95233; }
+.verdict[data-status="neutral"] { background: #edf0e8; border-color: #6b8275; }
+.verdict p { font-size: 13px; }
+.verdict p + p { color: var(--muted); margin-top: 6px; }
+.explanation-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 15px; margin-top: 18px; }
+.explanation-grid p, .causality p { font-size: 13px; color: var(--muted); }
+.math, .inline-math { font-family: var(--serif); color: var(--ink); }
+.math { font-size: 19px; line-height: 1.55; margin: 9px 0; overflow-x: auto; }
+.inline-math { white-space: nowrap; font-size: 15px; }
+.worked { border-left: 2px solid #9fbcaa; padding-left: 12px; margin-top: 13px; overflow-wrap: anywhere; }
+.worked strong { font-size: 12px; }
+.worked p + p { margin-top: 2px; }
+.causality { padding-top: 18px; }
+.reference { margin-top: 13px; }
+.notice { border-left: 3px solid var(--teal); padding: 10px; }
+footer { display: flex; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap; padding: 20px 0 32px; color: var(--muted); font-size: 11px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 830px) {
+  .wrap { width: calc(100% - 40px); }
+  .previous { gap: 11px; }
+  .previous span { display: none; }
+  .hero { padding: 40px 0 35px; }
+}
+@media (max-width: 630px) {
+  .wrap { width: calc(100% - 32px); }
+  .header-inner { min-height: 57px; }
+  .previous a:nth-child(-n+4) { display: none; }
+  .hero, .editor-grid, .explanation-grid { grid-template-columns: 1fr; }
+  .hero { padding: 34px 0 24px; gap: 22px; }
+  .lede { font-size: 14px; }
+  .byline { margin-top: 12px; }
+  .section { padding: 30px 0; }
+  .panel { padding: 15px; }
+  .profile-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .profile-axis { margin-left: 0; }
+  .metrics { gap: 6px; }
+  .metric { padding: 10px 9px; }
+  .metric span { font-size: 10px; }
+  th, td { padding: 7px 9px; }
+  .dataset-count { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><span aria-hidden="true">ff</span> STATISTICS</a>
+      <nav class="previous" aria-label="Previous homework">
+        <a href="hw1_1_solution.html">HW 1.1</a>
+        <a href="hw1_2_solution.html">HW 1.2</a>
+        <a href="hw2_solution.html">HW 2</a>
+        <a href="hw3_solution.html">HW 3</a>
+        <a href="hw4_solution.html">HW 4</a>
+        <a href="hw5_solution.html">HW 5</a>
+        <span>Filippo Ferretti</span>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Homework 06 · Statistics</p>
+        <h1>Statistical<br><em>independence</em></h1>
+        <p class="lede">How does the distribution of one variable change when we know the other? Build a contingency table from paired observations and test the pattern with Pearson’s χ².</p>
+        <p class="byline">Filippo Ferretti</p>
+      </div>
+      <aside class="principle" aria-labelledby="probability-title">
+        <h2 id="probability-title">Independence in probability</h2>
+        <p class="factor">P(X = x, F = f)<br><span>= P(X = x) P(F = f)</span></p>
+        <p>These probabilities factor for every pair of categories. Equivalently, P(F = f | X = x) equals P(F = f) for each x with P(X = x) &gt; 0.</p>
+      </aside>
+    </div>
+    <nav class="jump" aria-label="Page sections">
+      <a href="#dataset">Dataset</a>
+      <a href="#frequencies">Contingency table</a>
+      <a href="#test">Test and interpretation</a>
+    </nav>
+    <noscript><p class="notice">Enable JavaScript to build tables and calculate the test from the dataset.</p></noscript>
+
+    <section class="section" id="dataset" aria-labelledby="dataset-title">
+      <div class="section-heading">
+        <h2 id="dataset-title">Paired observations</h2>
+        <div class="button-group presets" role="group" aria-label="Example datasets">
+          <button type="button" data-demo="quiz" aria-pressed="true">Quiz results</button>
+          <button type="button" data-demo="balanced" aria-pressed="false">Equal proportions</button>
+        </div>
+      </div>
+      <div class="panel dataset">
+        <div class="dataset-summary">
+          <div>
+            <h3 id="data-title">Study format and quiz outcome</h3>
+            <p id="data-description">Constructed records with one observation per student.</p>
+          </div>
+          <div class="dataset-count">
+            <strong id="observation-count">150</strong>
+            <span id="dataset-meta">paired observations · 3 × 3 table</span>
+          </div>
+        </div>
+        <details id="edit-data">
+          <summary>View, paste or upload data</summary>
+          <form id="dataset-form">
+            <div class="editor-grid">
+              <div class="field">
+                <label for="pairs">Observations (X, F)</label>
+                <textarea id="pairs" rows="7" spellcheck="false" aria-describedby="data-help"></textarea>
+              </div>
+              <div class="editor-options">
+                <div class="field">
+                  <label for="delimiter">Separator</label>
+                  <select id="delimiter">
+                    <option value="auto" selected>Detect automatically</option>
+                    <option value="comma">Comma (,)</option>
+                    <option value="semicolon">Semicolon (;)</option>
+                    <option value="tab">Tab</option>
+                  </select>
+                </div>
+                <label class="checkbox-label"><input type="checkbox" id="header-row" checked> First row contains column names</label>
+                <div class="field">
+                  <label for="data-file">Open a CSV or TSV file</label>
+                  <input id="data-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">
+                </div>
+                <button class="primary" type="submit">Analyze pairs</button>
+              </div>
+            </div>
+            <p class="fine" id="data-help">Enter two values per observation. Text and numeric labels are treated as categories. For continuous measurements, define meaningful intervals before entering the data.</p>
+            <p class="fine" id="editor-status" aria-live="polite"></p>
+            <p class="form-error" id="data-error" role="alert"></p>
+          </form>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="frequencies" aria-labelledby="frequencies-title">
+      <h2 id="frequencies-title">Contingency table</h2>
+      <div class="panel table-panel">
+        <div class="button-group table-modes" role="group" aria-label="Table values">
+          <button type="button" data-view="counts" aria-pressed="true">Observed</button>
+          <button type="button" data-view="withinX" aria-pressed="false">F given X</button>
+          <button type="button" data-view="withinF" aria-pressed="false">X given F</button>
+          <button type="button" data-view="expected" aria-pressed="false">Expected</button>
+          <button type="button" data-view="contribution" aria-pressed="false">χ² by cell</button>
+        </div>
+        <p class="table-guide" id="table-guide" aria-live="polite"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Contingency table">
+          <table aria-describedby="table-guide">
+            <caption class="sr-only" id="table-caption">Observed contingency table</caption>
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+            <tfoot id="table-foot"></tfoot>
+          </table>
+        </div>
+        <div class="paging" id="paging" hidden>
+          <div id="row-paging" class="page-controls">
+            <button type="button" id="rows-prev" aria-label="Previous rows">‹</button>
+            <span id="rows-page"></span>
+            <button type="button" id="rows-next" aria-label="Next rows">›</button>
+          </div>
+          <div id="column-paging" class="page-controls">
+            <button type="button" id="cols-prev" aria-label="Previous columns">‹</button>
+            <span id="cols-page"></span>
+            <button type="button" id="cols-next" aria-label="Next columns">›</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel profiles" id="profiles" aria-labelledby="profiles-title">
+        <div class="profile-header">
+          <div>
+            <h3 id="profiles-title">Conditional distributions</h3>
+            <p class="fine" id="profiles-description"></p>
+          </div>
+          <div class="button-group direction" role="group" aria-label="Direction of conditioning">
+            <button type="button" data-direction="withinX" aria-pressed="true">F given X</button>
+            <button type="button" data-direction="withinF" aria-pressed="false">X given F</button>
+          </div>
+        </div>
+        <div id="profile-legend" class="profile-legend"></div>
+        <div id="profile-bars" class="profile-bars"></div>
+        <div id="profile-axis" class="profile-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="test" aria-labelledby="test-title">
+      <div class="section-heading">
+        <h2 id="test-title">Pearson’s χ² test</h2>
+        <div class="field threshold">
+          <label for="alpha">Significance level α</label>
+          <select id="alpha">
+            <option value="0.01">0.01</option>
+            <option value="0.05" selected>0.05</option>
+            <option value="0.10">0.10</option>
+          </select>
+        </div>
+      </div>
+      <div class="metrics" aria-label="Test statistics">
+        <div class="metric"><span>χ² statistic</span><strong id="chi-square">—</strong></div>
+        <div class="metric"><span>Degrees of freedom</span><strong id="degrees">—</strong></div>
+        <div class="metric"><span>Approximate p-value</span><strong id="p-value">—</strong></div>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite">
+        <h3 id="decision-title"></h3>
+        <p id="decision-text"></p>
+        <p id="sample-pattern"></p>
+      </div>
+      <p class="fine" id="expected-check"></p>
+      <div class="explanation-grid">
+        <article class="panel">
+          <h3>From counts to the test statistic</h3>
+          <p>Let O<sub>ij</sub> be the count in row i and column j, R<sub>i</sub> the row total, C<sub>j</sub> the column total, and N the sample size. The sample frequencies are <span class="inline-math">O<sub>ij</sub>/N</span> jointly, <span class="inline-math">R<sub>i</sub>/N</span> and <span class="inline-math">C<sub>j</sub>/N</span> marginally, and <span class="inline-math">O<sub>ij</sub>/R<sub>i</sub></span> or <span class="inline-math">O<sub>ij</sub>/C<sub>j</sub></span> conditionally.</p>
+          <div class="math">E<sub>ij</sub> = N · (R<sub>i</sub>/N)(C<sub>j</sub>/N) = R<sub>i</sub>C<sub>j</sub>/N</div>
+          <div class="math">χ² = ∑<sub>i,j</sub> (O<sub>ij</sub> − E<sub>ij</sub>)²/E<sub>ij</sub></div>
+          <div class="worked"><strong id="worked-label"></strong><p id="worked-count"></p><p id="worked-contribution"></p><p id="worked-profile"></p></div>
+        </article>
+        <article class="panel">
+          <h3>Independence in a sample and a population</h3>
+          <p>Empirical independence means the joint sample frequencies factor exactly into their marginals. A finite sample from an independent population can still show differences between observed and expected counts.</p>
+          <p>The null hypothesis H<sub>0</sub> states that X and F are independent in the population. The alternative is association. For a table with r rows and c columns, the reference distribution has (r − 1)(c − 1) degrees of freedom. The p-value is the probability under H<sub>0</sub> of a χ² statistic at least as large as the one observed, using the χ² approximation.</p>
+          <p class="fine">The test assumes independent observations. The page checks for expected counts below 1 and for more than 20% below 5 as a guide to the χ² approximation. The sampling design determines whether population inference is justified.</p>
+        </article>
+      </div>
+      <div class="causality">
+        <h3>Association and causality</h3>
+        <p id="causal-note"></p>
+      </div>
+      <p class="fine reference">Method reference · <a href="https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/chistest.htm">NIST’s chi-square test of independence</a></p>
+    </section>
+    <footer><span>Filippo Ferretti · Statistics · Homework 6</span><a href="#top">Back to top ↑</a></footer>
+  </main>
+  <script id="statistics-core">
+"use strict";
+
+const separators = { comma: ",", semicolon: ";", tab: "\t" };
+
+function parseRecords(source, separator) {
+  const input = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const records = [];
+  let fields = [];
+  let field = "";
+  let quoted = false;
+  let closedQuote = false;
+  let line = 1;
+  let recordLine = 1;
+
+  function finishField() {
+    fields.push(field.trim());
+    field = "";
+    closedQuote = false;
+  }
+
+  function finishRecord() {
+    finishField();
+    if (fields.length !== 1 || fields[0] !== "") {
+      records.push({ line: recordLine, fields });
+    }
+    fields = [];
+  }
+
+  for (let i = 0; i < input.length; i++) {
+    const char = input[i];
+    if (quoted) {
+      if (char === '"' && input[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (char === '"') {
+        quoted = false;
+        closedQuote = true;
+      } else {
+        field += char;
+        if (char === "\n") line++;
+      }
+    } else if (char === separator) {
+      finishField();
+    } else if (char === "\n") {
+      finishRecord();
+      recordLine = ++line;
+    } else if (closedQuote) {
+      if (char !== " " && char !== "\t") {
+        throw new Error("Unexpected text after a closing quote on line " + line + ".");
+      }
+    } else if (char === '"') {
+      if (field.trim() !== "") throw new Error("Unexpected quote on line " + line + ".");
+      field = "";
+      quoted = true;
+    } else {
+      field += char;
+    }
+  }
+
+  if (quoted) throw new Error("A quoted field on line " + recordLine + " is missing its closing quote.");
+  finishRecord();
+  return records;
+}
+
+function parsePairs(source, delimiter, hasHeader) {
+  const choices = delimiter === "auto" ? Object.keys(separators) : [delimiter];
+  let bestError = null;
+  let bestMatch = -1;
+  for (const choice of choices) {
+    let matched = 0;
+    try {
+      const records = parseRecords(source, separators[choice]);
+      matched = records.filter(record => record.fields.length === 2).length;
+      if (!records.length) throw new Error("Enter at least one pair of values.");
+      for (const record of records) {
+        if (record.fields.length !== 2) {
+          throw new Error("Line " + record.line + " must contain exactly two fields.");
+        }
+        if (record.fields.some(field => field === "")) {
+          throw new Error("Fill in both fields on line " + record.line + ".");
+        }
+      }
+      if (hasHeader && records.length === 1) {
+        throw new Error("Add at least one pair below the column names.");
+      }
+      const names = hasHeader ? records.shift().fields : ["X", "F"];
+      return { names, pairs: records.map(record => record.fields) };
+    } catch (error) {
+      if (matched > bestMatch) {
+        bestError = error;
+        bestMatch = matched;
+      }
+    }
+  }
+  throw bestError;
+}
+
+// Degrees of freedom are integers, so the gamma shape is an integer or half-integer.
+function logGammaForChiSquare(df) {
+  const shape = df / 2;
+  const half = df % 2 !== 0;
+  let sum = half ? Math.log(Math.PI) / 2 : 0;
+  let carry = 0;
+  for (let t = half ? 0.5 : 1; t < shape; t++) {
+    const term = Math.log(t) - carry;
+    const next = sum + term;
+    carry = (next - sum) - term;
+    sum = next;
+  }
+  return sum;
+}
+
+function chiSquareTail(statistic, df) {
+  if (statistic === 0) return 1;
+  const shape = df / 2;
+  const x = statistic / 2;
+  const logScale = shape * Math.log(x) - x - logGammaForChiSquare(df);
+  const tolerance = 8 * Number.EPSILON;
+  const maxSteps = 10000;
+
+  if (x < shape + 1) {
+    // Series for P(shape, x). The complement is well conditioned in this region.
+    let term = 1 / shape;
+    let sum = term;
+    for (let k = 1; k <= maxSteps; k++) {
+      term *= x / (shape + k);
+      sum += term;
+      if (term <= tolerance * sum) {
+        return Math.max(0, 1 - Math.exp(logScale + Math.log(sum)));
+      }
+    }
+  } else {
+    // Evaluate the continued fraction for Q(shape, x) directly in the upper tail.
+    const tiny = 1e-300;
+    let b = x + 1 - shape;
+    let c = 1 / tiny;
+    let d = 1 / b;
+    let fraction = d;
+    for (let k = 1; k <= maxSteps; k++) {
+      const numerator = k * (shape - k);
+      b += 2;
+      d = b + numerator * d;
+      c = b + numerator / c;
+      if (Math.abs(d) < tiny) d = d < 0 ? -tiny : tiny;
+      if (Math.abs(c) < tiny) c = c < 0 ? -tiny : tiny;
+      d = 1 / d;
+      const factor = d * c;
+      fraction *= factor;
+      if (Math.abs(factor - 1) <= tolerance) {
+        return Math.min(1, Math.exp(logScale + Math.log(fraction)));
+      }
+    }
+  }
+
+  return null;
+}
+
+function countBelow(sortedMargins, rowTotal, total, cutoff) {
+  let low = 0;
+  let high = sortedMargins.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (rowTotal * sortedMargins[middle] < cutoff * total) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+function analyzePairs({ names, pairs }) {
+  const rows = new Map();
+  const columns = new Map();
+  const total = pairs.length;
+  for (const [x, f] of pairs) {
+    if (!rows.has(x)) rows.set(x, { label: x, count: 0, cells: new Map() });
+    const row = rows.get(x);
+    row.count++;
+    row.cells.set(f, (row.cells.get(f) ?? 0) + 1);
+    columns.set(f, (columns.get(f) ?? 0) + 1);
+  }
+
+  const rowLevels = [...rows.values()];
+  const columnLevels = [...columns].map(([label, count]) => ({ label, count }));
+  const sortedMargins = [...columns.values()].sort((a, b) => a - b);
+  let chiSquare = 0;
+  let belowFive = 0;
+  let minExpected = Infinity;
+  for (const row of rowLevels) {
+    let occupiedColumnTotal = 0;
+    for (const [label, observed] of row.cells) {
+      const columnTotal = columns.get(label);
+      const expected = row.count * columnTotal / total;
+      chiSquare += (observed - expected) ** 2 / expected;
+      occupiedColumnTotal += columnTotal;
+    }
+    // A zero observed count contributes E. Sum the expected mass of all empty cells in this row.
+    chiSquare += row.count * (total - occupiedColumnTotal) / total;
+    belowFive += countBelow(sortedMargins, row.count, total, 5);
+    minExpected = Math.min(minExpected, row.count * sortedMargins[0] / total);
+  }
+
+  const cellCount = rowLevels.length * columnLevels.length;
+  const df = (rowLevels.length - 1) * (columnLevels.length - 1);
+  const sparse = minExpected < 1 || belowFive > cellCount / 5;
+  const p = df && !sparse ? chiSquareTail(chiSquare, df) : null;
+
+  return { names, total, rowLevels, columnLevels, chiSquare, cellCount,
+    df, belowFive, minExpected, sparse, p };
+}
+
+function cellValues(row, column, total) {
+  const observed = row.cells.get(column.label) ?? 0;
+  const expected = row.count * column.count / total;
+  return { observed, expected, contribution: (observed - expected) ** 2 / expected };
+}
+
+const exampleLevels = [
+  ["Solo study", "Study group", "Guided practice"],
+  ["Below target", "Meets target", "Above target"]
+];
+
+const exampleCounts = {
+  quiz: [[21, 16, 11], [13, 21, 16], [8, 23, 21]],
+  balanced: [[5, 10, 5], [8, 16, 8], [7, 14, 7]]
+};
+
+function exampleInput(key) {
+  const lines = ["Study format,Quiz outcome"];
+  exampleCounts[key].forEach((counts, i) => {
+    counts.forEach((count, j) => {
+      for (let k = 0; k < count; k++) lines.push(exampleLevels[0][i] + "," + exampleLevels[1][j]);
+    });
+  });
+  return lines.join("\n");
+}
+
+  </script>
+  <script id="page-controls">
+"use strict";
+
+const byId = id => document.getElementById(id);
+const show = (id, value) => { byId(id).textContent = value; };
+const integer = new Intl.NumberFormat("en-US");
+const percentage = new Intl.NumberFormat("en-US", {
+  style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1
+});
+const decimal = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 });
+
+function formatNumber(value) {
+  if (value !== 0 && Math.abs(value) < 0.0001) return value.toExponential(3);
+  return decimal.format(value);
+}
+
+function formatP(value) {
+  if (value === null) return "—";
+  if (value === 0) return "< 1e−300";
+  return value === 1 ? "1" : value.toPrecision(4);
+}
+
+function element(tag, className, content) {
+  const item = document.createElement(tag);
+  if (className) item.className = className;
+  if (content !== undefined) item.textContent = content;
+  return item;
+}
+
+const modeCopy = {
+  counts: ["Observed counts", "Each cell shows its count and share of all observations. The last row and column give the marginal frequencies."],
+  withinX: ["F given X", "Divide each count by its row total to estimate P(F = f | X = x). Each row sums to 100% before rounding. The bottom row gives the marginal distribution of F."],
+  withinF: ["X given F", "Divide each count by its column total to estimate P(X = x | F = f). Each column sums to 100% before rounding. The last column gives the marginal distribution of X."],
+  expected: ["Expected counts under independence", "Multiply the full row and column totals and divide by N. Shading marks expected counts below 5."],
+  contribution: ["Contribution of each cell to χ²", "Each cell shows (O − E)²/E. Add the contributions from every cell to get χ². The margins show the observation counts."]
+};
+
+const rowPageSize = 12;
+const columnPageSize = 8;
+let tableMode = "counts";
+let direction = "withinX";
+let rowStart = 0;
+let columnStart = 0;
+let result;
+let demo;
+let fileRead = 0;
+
+function frequencyCell(value, detail, options = {}) {
+  const cell = document.createElement(options.header ? "th" : "td");
+  if (options.header) cell.scope = options.header;
+  if (options.className) cell.className = options.className;
+  cell.append(element("span", "value", value));
+  if (detail) cell.append(element("small", "subvalue", detail));
+  return cell;
+}
+
+function bodyCell(row, column, total) {
+  const { observed, expected, contribution } = cellValues(row, column, total);
+  switch (tableMode) {
+    case "withinX":
+      return frequencyCell(percentage.format(observed / row.count), integer.format(observed) + " / " + integer.format(row.count));
+    case "withinF":
+      return frequencyCell(percentage.format(observed / column.count), integer.format(observed) + " / " + integer.format(column.count));
+    case "expected":
+      return frequencyCell(formatNumber(expected), null, { className: expected < 5 ? "low" : "" });
+    case "contribution":
+      return frequencyCell(formatNumber(contribution), "O " + integer.format(observed) + " · E " + formatNumber(expected),
+        { className: contribution >= 1 ? "tint" : "" });
+    default:
+      return frequencyCell(integer.format(observed), percentage.format(observed / total));
+  }
+}
+
+function marginalCell(count, total, scaled) {
+  if (scaled) {
+    return frequencyCell(percentage.format(count / total), integer.format(count) + " observations", { className: "marginal" });
+  }
+  return frequencyCell(integer.format(count), percentage.format(count / total), { className: "marginal" });
+}
+
+function pageControls(prefix, start, pageSize, length, label) {
+  const end = Math.min(start + pageSize, length);
+  show(prefix + "-page", label + " " + integer.format(start + 1) + "–" + integer.format(end) + " of " + integer.format(length));
+  byId(prefix + "-prev").disabled = start === 0;
+  byId(prefix + "-next").disabled = end === length;
+}
+
+function renderTable() {
+  const { rowLevels, columnLevels, names, total } = result;
+  const rows = rowLevels.slice(rowStart, rowStart + rowPageSize);
+  const columns = columnLevels.slice(columnStart, columnStart + columnPageSize);
+  const rowPercent = tableMode === "withinX";
+  const columnPercent = tableMode === "withinF";
+  const [caption, guide] = modeCopy[tableMode];
+  show("table-caption", caption);
+  show("table-guide", guide);
+
+  const head = element("tr");
+  const corner = element("th", "corner category", names[0] + " ↓");
+  corner.scope = "col";
+  corner.append(element("small", "", names[1] + " →"));
+  head.append(corner);
+  for (const column of columns) {
+    const label = element("th", "category", column.label);
+    label.scope = "col";
+    head.append(label);
+  }
+  head.append(frequencyCell(columnPercent ? "X marginal" : "Row total", null, { header: "col", className: "marginal" }));
+  byId("table-head").replaceChildren(head);
+
+  const body = document.createDocumentFragment();
+  for (const row of rows) {
+    const tr = element("tr");
+    const label = element("th", "category", row.label);
+    label.scope = "row";
+    tr.append(label);
+    for (const column of columns) tr.append(bodyCell(row, column, total));
+    tr.append(marginalCell(row.count, rowPercent ? row.count : total, rowPercent || columnPercent));
+    body.append(tr);
+  }
+  byId("table-body").replaceChildren(body);
+
+  const foot = element("tr");
+  foot.append(frequencyCell(rowPercent ? "F marginal" : "Column total", null, { header: "row" }));
+  for (const column of columns) {
+    foot.append(marginalCell(column.count, columnPercent ? column.count : total, rowPercent || columnPercent));
+  }
+  foot.append(marginalCell(total, total, rowPercent || columnPercent));
+  byId("table-foot").replaceChildren(foot);
+
+  const manyRows = rowLevels.length > rowPageSize;
+  const manyColumns = columnLevels.length > columnPageSize;
+  byId("paging").hidden = !manyRows && !manyColumns;
+  byId("row-paging").hidden = !manyRows;
+  byId("column-paging").hidden = !manyColumns;
+  pageControls("rows", rowStart, rowPageSize, rowLevels.length, "Rows");
+  pageControls("cols", columnStart, columnPageSize, columnLevels.length, "Columns");
+}
+
+const colors = [
+  ["#18786c", false], ["#a8c9b8", true], ["#a45338", false], ["#e0bc79", true],
+  ["#544d74", false], ["#7baba7", true], ["#6b6643", false], ["#c99bb6", true]
+];
+
+function profileBar(label, count, levels, frequencies) {
+  const row = element("div", "profile-row");
+  const text = element("div", "profile-label", label);
+  text.append(element("small", "", "n = " + integer.format(count)));
+  const bar = element("div", "bar");
+  bar.setAttribute("role", "img");
+  const description = [];
+  levels.forEach((level, i) => {
+    const frequency = frequencies[i] / count;
+    const formatted = percentage.format(frequency);
+    description.push(level.label + " " + formatted);
+    if (frequency === 0) return;
+    const segment = element("span", colors[i][1] ? "segment light" : "segment");
+    segment.style.width = 100 * frequency + "%";
+    segment.style.backgroundColor = colors[i][0];
+    segment.title = level.label + " · " + formatted;
+    segment.setAttribute("aria-hidden", "true");
+    if (frequency >= 0.16) segment.textContent = formatted;
+    bar.append(segment);
+  });
+  bar.setAttribute("aria-label", label + ". " + description.join(", ") + ".");
+  row.append(text, bar);
+  return row;
+}
+
+function renderProfiles() {
+  const { rowLevels, columnLevels, names, total } = result;
+  const byRow = direction === "withinX";
+  const conditioning = byRow ? rowLevels : columnLevels;
+  const outcomes = byRow ? columnLevels : rowLevels;
+  const [groupName, outcomeName] = byRow ? names : [names[1], names[0]];
+  const legend = byId("profile-legend");
+  const bars = byId("profile-bars");
+  legend.replaceChildren();
+  bars.replaceChildren();
+
+  const compact = conditioning.length <= colors.length && outcomes.length <= colors.length;
+  byId("profile-axis").hidden = !compact;
+  if (!compact) {
+    show("profiles-description", "For variables with more than eight categories, the conditional percentages are available in the table above.");
+    return;
+  }
+  show("profiles-description", "Within each " + groupName + " category, compare the distribution of " + outcomeName +
+    " with the overall distribution.");
+  outcomes.forEach((level, i) => {
+    const item = element("span", "legend-item");
+    const swatch = element("i");
+    swatch.style.backgroundColor = colors[i][0];
+    swatch.setAttribute("aria-hidden", "true");
+    item.append(swatch, document.createTextNode(level.label));
+    legend.append(item);
+  });
+
+  for (const group of conditioning) {
+    const frequencies = outcomes.map(level => byRow
+      ? group.cells.get(level.label) ?? 0
+      : level.cells.get(group.label) ?? 0);
+    bars.append(profileBar(group.label, group.count, outcomes, frequencies));
+  }
+  bars.append(profileBar("Overall marginal", total, outcomes, outcomes.map(level => level.count)));
+}
+
+function renderTest() {
+  const { chiSquare, df, p, sparse, belowFive, minExpected, cellCount, names } = result;
+  const alpha = Number(byId("alpha").value);
+  let status = "neutral";
+  let title;
+  let explanation;
+  show("chi-square", formatNumber(chiSquare));
+  show("degrees", integer.format(df));
+  show("p-value", formatP(p));
+
+  if (df === 0) {
+    status = "limited";
+    title = "The test requires variation in both variables";
+    explanation = "Each variable needs at least two observed categories for a chi-square reference distribution with positive degrees of freedom.";
+  } else if (sparse) {
+    status = "limited";
+    title = "Expected counts are too small";
+    explanation = "Use the statistic descriptively for this table. The expected counts fall outside the guideline for the chi-square approximation.";
+  } else if (p === null) {
+    status = "limited";
+    title = "The p-value could not be evaluated";
+    explanation = "The statistic and the expected counts can still be examined in the table.";
+  } else if (p < alpha) {
+    status = "association";
+    title = "Evidence of association";
+    explanation = "At α = " + alpha.toFixed(2) + ", p < α. The test rejects independence between " +
+      names[0] + " and " + names[1] + " under its sampling assumptions.";
+  } else {
+    title = "Insufficient evidence of association";
+    explanation = "At α = " + alpha.toFixed(2) + ", p ≥ α. The test fails to reject independence. An independent population remains compatible with these observations.";
+  }
+  byId("verdict").dataset.status = status;
+  show("decision-title", title);
+  show("decision-text", explanation);
+  const samplePattern = chiSquare === 0
+    ? "The observed joint frequencies factor exactly in this sample."
+    : "The sample has at least one observed count that differs from its expectation under independence.";
+  show("sample-pattern", samplePattern + (demo ? " These records illustrate the test with constructed data." : ""));
+  show("expected-check", "Smallest expected count " + formatNumber(minExpected) + " · " +
+    integer.format(belowFive) + " of " + integer.format(cellCount) + " expected counts below 5."
+    + (sparse && df > 0 ? " The p-value is withheld for this table." : ""));
+}
+
+function renderWorkedExample() {
+  const row = result.rowLevels[0];
+  const column = result.columnLevels[0];
+  const { observed, expected, contribution } = cellValues(row, column, result.total);
+  show("worked-label", row.label + " × " + column.label);
+  show("worked-count", "O = " + integer.format(observed) + ". E = " + integer.format(row.count) +
+    " × " + integer.format(column.count) + " / " + integer.format(result.total) + " = " + formatNumber(expected) + ".");
+  show("worked-contribution", "Cell contribution (O − E)²/E ≈ " + formatNumber(contribution) + ".");
+  show("worked-profile", "Within “" + row.label + "”, “" + column.label + "” accounts for " +
+    percentage.format(observed / row.count) + " of the row, compared with " +
+    percentage.format(column.count / result.total) + " overall.");
+}
+
+function renderDataset(filename) {
+  const { names, total, rowLevels, columnLevels } = result;
+  show("data-title", demo ? "Study format and quiz outcome" : names[0] + " and " + names[1]);
+  let description = filename ? "Paired observations from " + filename + "." : "Paired observations entered in the data editor.";
+  if (demo === "quiz") description = "Constructed records with one observation per student.";
+  if (demo === "balanced") description = "Constructed records with the same outcome proportions in every study group.";
+  show("data-description", description);
+  show("observation-count", integer.format(total));
+  show("dataset-meta", (total === 1 ? "paired observation" : "paired observations") + " · " +
+    integer.format(rowLevels.length) + " × " + integer.format(columnLevels.length) + " table");
+  show("causal-note", demo
+    ? "Association describes how quiz outcomes vary across study formats. A causal effect concerns what would change if a student were assigned a different format. In an observational study, prior preparation could influence both the format a student chooses and the quiz outcome. Random assignment would help separate the effect of format from prior preparation."
+    : "Association describes how the distribution of one variable changes across levels of the other. A causal effect concerns what would change under an intervention. A common cause or the way observations were selected can produce an association. A causal conclusion requires a study design or assumptions that address these explanations.");
+
+  for (const button of document.querySelectorAll("[data-demo]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.demo === demo));
+  }
+  renderTable();
+  renderProfiles();
+  renderTest();
+  renderWorkedExample();
+}
+
+function analyzeInput(example, filename) {
+  try {
+    const parsed = parsePairs(byId("pairs").value, byId("delimiter").value, byId("header-row").checked);
+    result = analyzePairs(parsed);
+    demo = example;
+    rowStart = 0;
+    columnStart = 0;
+    show("data-error", "");
+    show("editor-status", "");
+    renderDataset(filename);
+  } catch (error) {
+    show("data-error", error.message + (result ? " The results still show the last analyzed dataset." : ""));
+  }
+}
+
+function loadExample(key) {
+  fileRead++;
+  byId("pairs").value = exampleInput(key);
+  byId("delimiter").value = "auto";
+  byId("header-row").checked = true;
+  analyzeInput(key);
+}
+
+for (const button of document.querySelectorAll("[data-demo]")) {
+  button.addEventListener("click", () => loadExample(button.dataset.demo));
+}
+for (const button of document.querySelectorAll("[data-view]")) {
+  button.addEventListener("click", () => {
+    tableMode = button.dataset.view;
+    document.querySelectorAll("[data-view]").forEach(item => {
+      item.setAttribute("aria-pressed", String(item === button));
+    });
+    renderTable();
+  });
+}
+for (const button of document.querySelectorAll("[data-direction]")) {
+  button.addEventListener("click", () => {
+    direction = button.dataset.direction;
+    document.querySelectorAll("[data-direction]").forEach(item => {
+      item.setAttribute("aria-pressed", String(item === button));
+    });
+    renderProfiles();
+  });
+}
+
+for (const id of ["pairs", "delimiter", "header-row"]) {
+  byId(id).addEventListener("input", () => {
+    fileRead++;
+    show("data-error", "");
+    show("editor-status", "Select Analyze pairs to use these changes.");
+  });
+}
+
+byId("dataset-form").addEventListener("submit", event => {
+  event.preventDefault();
+  fileRead++;
+  analyzeInput(null);
+});
+
+byId("data-file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = "";
+  const request = ++fileRead;
+  show("data-error", "");
+  show("editor-status", "Reading " + file.name + "…");
+  try {
+    const source = await file.text();
+    if (request !== fileRead) return;
+    byId("pairs").value = source;
+    show("editor-status", "");
+    analyzeInput(null, file.name);
+  } catch {
+    if (request !== fileRead) return;
+    show("editor-status", "");
+    show("data-error", "This file could not be read. Try saving it as CSV or TSV and opening it again.");
+  }
+});
+
+byId("rows-prev").addEventListener("click", () => { rowStart -= rowPageSize; renderTable(); });
+byId("rows-next").addEventListener("click", () => { rowStart += rowPageSize; renderTable(); });
+byId("cols-prev").addEventListener("click", () => { columnStart -= columnPageSize; renderTable(); });
+byId("cols-next").addEventListener("click", () => { columnStart += columnPageSize; renderTable(); });
+byId("alpha").addEventListener("change", renderTest);
+loadExample("quiz");
+
+  </script>
+</body>
+</html>
