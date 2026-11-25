@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Modes of convergence, the LLN and CLT, and Bayesian inference with worked examples.">
+  <title>Homework 7 · Convergence and Bayesian Inference</title>
+  <style>
+    :root {
+      --paper: #f5f4ed;
+      --panel: #fffef9;
+      --ink: #173638;
+      --muted: #4d655f;
+      --teal: #126c62;
+      --line: #d6e0d5;
+      --mint: #e5f1e7;
+      --clay: #954b33;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 82px; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.62 var(--sans); }
+    h1, h2, h3, h4, p, figure { margin: 0; }
+    p + p { margin-top: 10px; }
+    h1, h2 { font: 400 clamp(2.1rem, 3.6vw, 3.15rem)/1.05 var(--serif); letter-spacing: -.046em; }
+    h1 { font-size: clamp(2.6rem, 6.6vw, 5.15rem); line-height: 1; }
+    h1 em { color: var(--teal); font-weight: 400; }
+    h3 { font-size: 1.15rem; line-height: 1.35; margin-bottom: 9px; }
+    h4 { font-size: .95rem; line-height: 1.35; }
+    a { color: var(--teal); text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
+    .wrap { width: min(1130px, calc(100% - 64px)); margin-inline: auto; }
+    .site-header { position: sticky; top: 0; z-index: 5; background: #f5f4edf7; border-bottom: 1px solid var(--line); }
+    .header-inner { min-height: 62px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: .7rem; font-weight: 750; letter-spacing: .14em; }
+    .brand span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: white; background: var(--ink); font: italic 18px var(--serif); letter-spacing: 0; }
+    .previous { display: flex; align-items: center; gap: 18px; font-size: .72rem; }
+    .previous a { text-decoration: none; font-weight: 650; }
+    .previous a:hover { text-decoration: underline; }
+    .previous span { color: var(--muted); border-left: 1px solid var(--line); padding-left: 14px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, .8fr); align-items: center; gap: clamp(28px, 5vw, 64px); padding: 59px 0 44px; }
+    .kicker { font-size: .71rem; color: var(--teal); font-weight: 750; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 13px; }
+    .byline { margin-top: 20px; font-size: .83rem; color: var(--muted); }
+    .hero-nav { background: #193b3d; border-radius: 12px; padding: clamp(18px, 3vw, 30px); }
+    .hero-nav a { display: block; text-decoration: none; color: #f7faf0; padding: 8px 0; }
+    .hero-nav a + a { margin-top: 14px; padding-top: 16px; border-top: 1px solid #4e716d; }
+    .hero-nav a:hover strong { text-decoration: underline; text-underline-offset: 5px; }
+    .hero-nav strong { display: block; font: 400 clamp(1.19rem, 2.5vw, 1.66rem)/1.15 var(--serif); }
+    .hero-nav small { display: block; margin-top: 5px; color: #bddfd1; font-size: .74rem; }
+    .section { padding: 37px 0 42px; border-top: 1px solid var(--line); }
+    .section:last-of-type { border-bottom: 1px solid var(--line); }
+    .section-header { margin-bottom: 20px; }
+    .section-header p { max-width: 770px; margin-top: 11px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 19px 21px; min-width: 0; }
+    .panel p, .section-copy { font-size: .9rem; }
+    .small { font-size: .81rem !important; color: var(--muted); }
+    .math { display: block; font: 400 1.15rem/1.55 var(--serif); margin: 5px 0 7px; overflow-wrap: anywhere; }
+    .math sub, .math sup { font-size: .72em; }
+    .formula-row { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+    .formula-row span { white-space: nowrap; }
+    .group { margin-top: 25px; }
+    .implications { background: var(--mint); border: 1px solid var(--line); border-radius: 9px; margin-top: 14px; padding: 14px 19px; }
+    .implications p { font-size: .86rem; }
+    .arrows { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0; font-family: var(--serif); font-size: 1.1rem; }
+    .arrows span { white-space: nowrap; }
+    details { margin-top: 12px; padding-top: 8px; border-top: 1px solid #c9d9cb; }
+    summary { color: var(--teal); font-size: .84rem; font-weight: 700; cursor: pointer; }
+    details ul { margin: 8px 0 0; padding-left: 18px; font-size: .83rem; }
+    details li + li { margin-top: 5px; }
+    .theorem { border-top: 3px solid var(--teal); }
+    .variance { margin-top: 14px; }
+    .variance p + .math { margin-top: 8px; }
+    .inference { padding: 12px 14px; background: #eef2e9; border-radius: 6px; margin-top: 13px; }
+    .lab { margin-top: 17px; padding: 17px 18px 15px; background: #edf2e9; border: 1px solid var(--line); border-radius: 10px; }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 13px; }
+    .lab-head h3 { margin-bottom: 2px; }
+    .control { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; color: var(--ink); font-size: .83rem; font-weight: 650; }
+    select { color: var(--ink); background: var(--panel); border: 1px solid #abc1b4; border-radius: 5px; padding: 6px 9px; min-height: 38px; font: inherit; }
+    input[type=range] { width: min(180px, 100%); min-height: 30px; accent-color: var(--teal); }
+    .plot { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 13px 14px 12px; min-width: 0; }
+    .plot h4 { margin-bottom: 2px; }
+    canvas { display: block; width: 100%; height: 187px; margin-top: 3px; }
+    .plot figcaption { color: var(--muted); font-size: .78rem; }
+    .plot figcaption p + p { margin-top: 3px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 3px 12px; align-items: center; margin: 1px 0 6px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend i { width: 15px; border-top: 2px solid var(--teal); }
+    .legend .dashed { border-top: 2px dashed var(--clay); }
+    .metric-line { margin-top: 6px; color: var(--ink); }
+    output { font-weight: 750; font-variant-numeric: tabular-nums; }
+    .bayes-formula { background: var(--mint); border: 1px solid var(--line); border-radius: 8px; padding: 11px 15px; margin: 12px 0; }
+    .bayes-formula .math { font-size: clamp(1.06rem, 2.3vw, 1.35rem); margin: 0; }
+    .components { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .components p { font-size: .82rem; color: var(--muted); }
+    .components h4 { margin-bottom: 5px; }
+    .example { margin-top: 17px; }
+    .scenario { margin-bottom: 12px; }
+    .rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 12px 0; }
+    .rate { border-radius: 6px; padding: 8px 10px; background: #eef2e9; }
+    .rate span { display: block; color: var(--muted); font-size: .76rem; }
+    .rate strong { font: 400 1.45rem/1.2 var(--serif); }
+    .alert-model { margin: 13px 0; background: var(--mint); padding: 12px 15px; border-radius: 8px; }
+    .alert-model p { font-size: .85rem; }
+    .alert-model .control { margin-bottom: 5px; }
+    .posterior-output { font: 400 1.38rem/1.35 var(--serif); color: var(--teal); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 7px; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 7px 11px; border-bottom: 1px solid var(--line); }
+    thead { background: #eef2e9; }
+    tbody th { font-weight: 650; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 9px 16px; padding: 17px 0 30px; color: var(--muted); font-size: .74rem; }
+    .notice { margin-top: 10px; color: var(--muted); font-size: .85rem; }
+    @media (max-width: 830px) {
+      .wrap { width: calc(100% - 40px); }
+      .hero { padding: 41px 0 31px; gap: 25px; }
+      .previous { gap: 12px; }
+      .previous span { display: none; }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 30px); }
+      .header-inner { min-height: 55px; }
+      .hero { grid-template-columns: 1fr; gap: 20px; padding: 32px 0 24px; }
+      .byline { margin-top: 12px; }
+      .hero-nav { padding: 11px 16px; }
+      .hero-nav a + a { margin-top: 7px; padding-top: 10px; }
+      .grid { grid-template-columns: 1fr; }
+      .components { grid-template-columns: 1fr; gap: 8px; }
+      .section { padding: 29px 0 32px; }
+      .panel { padding: 15px; }
+      .lab { padding: 11px; }
+      .plot { padding: 11px; }
+      .previous a:nth-child(-n+4) { display: none; }
+      th, td { padding: 6px 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      .site-header, footer a, .hero-nav, select, input[type=range] { display: none; }
+      .wrap { width: 100%; }
+      .hero { display: block; padding: 0 0 20px; }
+      .panel, .implications, .plot { break-inside: avoid; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><span aria-hidden="true">ff</span> STATISTICS</a>
+      <nav class="previous" aria-label="Previous homework">
+        <a href="hw1_1_solution.html">HW 1.1</a>
+        <a href="hw1_2_solution.html">HW 1.2</a>
+        <a href="hw2_solution.html">HW 2</a>
+        <a href="hw3_solution.html">HW 3</a>
+        <a href="hw4_solution.html">HW 4</a>
+        <a href="hw5_solution.html">HW 5</a>
+        <a href="hw6_solution.html">HW 6</a>
+        <span>Filippo Ferretti</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="hero">
+      <div>
+        <p class="kicker">Homework 7</p>
+        <h1>Convergence and<br><em>Bayesian inference</em></h1>
+        <p class="byline">Filippo Ferretti</p>
+      </div>
+      <nav class="hero-nav" aria-label="Homework sections">
+        <a href="#convergence"><strong>Modes of convergence</strong><small>LLN, CLT and the √n scale</small></a>
+        <a href="#bayes"><strong>Conditional probability and Bayes</strong><small>Prior, likelihood and posterior</small></a>
+      </nav>
+    </header>
+
+    <section class="section" id="convergence" aria-labelledby="convergence-title">
+      <header class="section-header">
+        <h2 id="convergence-title">Modes of convergence</h2>
+        <p>Each mode describes a different way for random variables X<sub>n</sub> to approach a limit X. Some compare values on the same probability space. Convergence in distribution compares their laws.</p>
+      </header>
+
+      <div class="grid">
+        <article class="panel">
+          <h3>In probability</h3>
+          <span class="math">P(|X<sub>n</sub> − X| &gt; ε) → 0 for every ε &gt; 0</span>
+          <p>For any fixed tolerance, the probability of an error larger than that tolerance goes to zero.</p>
+        </article>
+        <article class="panel">
+          <h3>Almost surely (a.s.)</h3>
+          <span class="math">P({ω &nbsp;|&nbsp; X<sub>n</sub>(ω) → X(ω)}) = 1</span>
+          <p>For almost every outcome ω, the entire sequence of values converges along that outcome.</p>
+        </article>
+        <article class="panel">
+          <h3>In mean square (L²)</h3>
+          <span class="math">E[(X<sub>n</sub> − X)²] → 0</span>
+          <p>For square-integrable variables, the average squared error goes to zero. Squaring makes this mode sensitive to rare, large errors.</p>
+        </article>
+        <article class="panel">
+          <h3>In distribution</h3>
+          <span class="math">F<sub>Xₙ</sub>(t) → F<sub>X</sub>(t)</span>
+          <p>The cumulative distribution functions converge at each continuity point t of F<sub>X</sub>. The variables may live on different probability spaces.</p>
+        </article>
+      </div>
+
+      <div class="implications">
+        <h4>How the modes are related</h4>
+        <div class="arrows">
+          <span>Almost surely ⇒ In probability</span>
+          <span>In L² ⇒ In probability</span>
+          <span>In probability ⇒ In distribution</span>
+        </div>
+        <p>The reverse implications can fail. When the limiting law is concentrated at a constant, convergence in distribution to that constant implies convergence in probability. Almost sure and mean-square convergence do not imply one another in general.</p>
+        <details>
+          <summary>Short counterexamples</summary>
+          <ul>
+            <li>For independent Bernoulli variables B<sub>n</sub> with P(B<sub>n</sub> = 1) = 1/n, the squared error E[B<sub>n</sub>²] = 1/n tends to zero. The events B<sub>n</sub> = 1 still occur infinitely often almost surely by the second Borel–Cantelli lemma, since ∑ 1/n diverges.</li>
+            <li>For U uniform on (0, 1), let X<sub>n</sub> equal √n when U ≤ 1/n and zero otherwise. X<sub>n</sub> eventually equals zero almost surely, yet E[X<sub>n</sub>²] = 1 for every n.</li>
+            <li>For X ∼ Bernoulli(½), set X<sub>n</sub> = 1 − X for all n. The laws agree exactly, while |X<sub>n</sub> − X| = 1 with probability one.</li>
+          </ul>
+        </details>
+      </div>
+
+      <h3 class="group">What the LLN and CLT say</h3>
+      <p class="section-copy scenario">Let X<sub>1</sub>, X<sub>2</sub>, … be independent and identically distributed (i.i.d.) with mean μ. Write S<sub>n</sub> for their sum and X̄<sub>n</sub> = S<sub>n</sub>/n for the sample mean.</p>
+      <div class="grid">
+        <article class="panel theorem">
+          <h3>Law of Large Numbers</h3>
+          <p>The <strong>weak LLN</strong> gives X̄<sub>n</sub> → μ in probability. If the common variance σ² is finite, then E[(X̄<sub>n</sub> − μ)²] = σ²/n, which gives convergence in L². Chebyshev’s inequality bounds the probability of an error larger than ε by σ²/(nε²).</p>
+          <p>The <strong>strong LLN</strong> gives X̄<sub>n</sub> → μ almost surely for i.i.d. observations with E|X<sub>1</sub>| &lt; ∞. This also implies the weak LLN under the same integrability assumption.</p>
+        </article>
+        <article class="panel theorem">
+          <h3>Central Limit Theorem</h3>
+          <p>When 0 &lt; σ² &lt; ∞, the classical i.i.d. CLT describes fluctuations of the mean around μ.</p>
+          <span class="math">Z<sub>n</sub> = √n(X̄<sub>n</sub> − μ)/σ &nbsp;→&nbsp; N(0, 1) in distribution</span>
+          <p>The sample mean approaches μ as in the LLN. On the √n scale, its fluctuations have a nondegenerate limiting distribution, which supports normal approximations for large samples.</p>
+        </article>
+      </div>
+
+      <article class="panel variance">
+        <h3>Why √n appears</h3>
+        <p>Expanding the variance of a sum with finite second moments gives the formula below.</p>
+        <span class="math">Var(S<sub>n</sub>) = ∑<sub>i</sub> Var(X<sub>i</sub>) + 2 ∑<sub>i&lt;j</sub> Cov(X<sub>i</sub>, X<sub>j</sub>)</span>
+        <p>Independence makes the covariances zero. Pairwise zero covariance already suffices for variance additivity, while the classical i.i.d. CLT uses independence. With common variance σ² and zero covariances, the formulas simplify.</p>
+        <div class="math formula-row">
+          <span>Var(S<sub>n</sub>) = nσ²</span>
+          <span>SD(S<sub>n</sub>) = σ√n</span>
+          <span>SD(X̄<sub>n</sub>) = σ/√n</span>
+        </div>
+        <p>Dividing the centered sum by σ√n gives it variance one, the same as multiplying the centered mean by √n/σ. If every observation is the same random variable Y with Var(Y) = σ² &gt; 0, then Var(S<sub>n</sub>) = n²σ² and the mean is always Y. The usual 1/√n reduction disappears.</p>
+        <p class="inference"><strong>In statistical inference</strong>, σ/√n is the standard error of the i.i.d. sample mean. Estimating it by s/√n, with s the sample standard deviation, gives the usual large-sample normal confidence intervals and tests for μ under the i.i.d. finite-variance assumptions.</p>
+      </article>
+
+      <div class="lab" aria-labelledby="lab-title">
+        <div class="lab-head">
+          <div>
+            <h3 id="lab-title">Bernoulli sample means</h3>
+            <p class="small">Independent trials with P(X<sub>i</sub> = 1) = 0.30. Both plots use the exact Binomial(n, 0.30) distribution for the count of successes.</p>
+          </div>
+          <label class="control" for="sample-size">Sample size n
+            <select id="sample-size">
+              <option value="10">10</option>
+              <option value="30" selected>30</option>
+              <option value="100">100</option>
+              <option value="300">300</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid">
+          <figure class="plot">
+            <h4>LLN · Probability mass of X̄<sub>n</sub></h4>
+            <canvas id="mean-plot" role="img" aria-label="The probability mass of the sample mean concentrates near 0.30 as the sample size increases."></canvas>
+            <figcaption>
+              <p>The shaded band is [0.20, 0.40]. The dashed line marks μ = 0.30.</p>
+              <p class="metric-line" aria-live="polite">P(|X̄<sub>n</sub> − 0.30| &gt; 0.10) = <output id="mean-tail" for="sample-size">16.11%</output> · SD = <output id="mean-sd" for="sample-size">0.0837</output></p>
+            </figcaption>
+          </figure>
+          <figure class="plot">
+            <h4>CLT · CDF of the standardized mean Z<sub>n</sub></h4>
+            <canvas id="clt-plot" role="img" aria-label="The exact step CDF of the standardized sample mean approaches the standard normal CDF."></canvas>
+            <figcaption>
+              <p class="legend"><span><i></i> Exact binomial CDF</span><span><i class="dashed"></i> Standard normal CDF</span></p>
+              <p>The step CDF moves closer to the normal curve as n increases.</p>
+            </figcaption>
+          </figure>
+        </div>
+        <noscript><p class="notice">Enable JavaScript to view the charts and change the sample size.</p></noscript>
+      </div>
+    </section>
+
+    <section class="section" id="bayes" aria-labelledby="bayes-title">
+      <header class="section-header">
+        <h2 id="bayes-title">Conditional probability and Bayes’ theorem</h2>
+        <p>In probability, P(A | B) measures the chance of A once B is known. In statistics, a model such as P(D | θ) describes how data D are generated at a parameter value θ. Bayesian inference uses the observed data to update uncertainty about θ.</p>
+      </header>
+      <div class="panel">
+        <h3>From conditional probability to the posterior</h3>
+        <p>For P(B) &gt; 0, P(A | B) = P(A ∩ B)/P(B). If P(A) &gt; 0 as well, substituting P(B | A)P(A) for the joint probability gives Bayes’ theorem.</p>
+        <div class="bayes-formula"><span class="math">P(A | B) = P(B | A) P(A) / P(B)</span></div>
+        <p>For discrete hypotheses H<sub>j</sub> that partition the possibilities and observed evidence D, the denominator is P(D) = ∑<sub>j</sub> P(D | H<sub>j</sub>)P(H<sub>j</sub>). This makes the posterior probabilities sum to one. For a continuous parameter, the corresponding integral normalizes the posterior density.</p>
+        <span class="math">π(θ | D) = L(θ; D) π(θ) / ∫ L(u; D) π(u) du</span>
+        <div class="components">
+          <article class="panel"><h4>Prior</h4><p>P(H) or π(θ) describes uncertainty about a hypothesis or parameter before observing the current data.</p></article>
+          <article class="panel"><h4>Likelihood</h4><p>L(θ; D) = p(D | θ) measures how compatible the fixed observed data are with each parameter value. As a function of θ it need not integrate to one.</p></article>
+          <article class="panel"><h4>Posterior</h4><p>P(H | D) or π(θ | D) describes updated uncertainty. It can be used to calculate probabilities of hypotheses, credible intervals and predictions.</p></article>
+        </div>
+        <p class="section-copy" style="margin-top:12px">When new data arrive, the current posterior can become the next prior. The next update uses the likelihood of the new data given the parameter and, if needed, the earlier data.</p>
+      </div>
+
+      <article class="panel example" aria-labelledby="alert-title">
+        <h3 id="alert-title">Quality control after an inspection alert</h3>
+        <p class="scenario">An inspection system flags products. Let H mean that a product is defective and A mean that it is flagged. The alert rates below are illustrative and held fixed.</p>
+        <div class="rates">
+          <div class="rate"><span>Alert if defective</span><strong>90%</strong></div>
+          <div class="rate"><span>Alert if sound</span><strong>5%</strong></div>
+          <div class="rate"><span>Prior defect rate</span><strong><output id="prior-value" for="prior-rate">1%</output></strong></div>
+        </div>
+        <p>Substitute the prior defect probability q = P(H) and the two alert rates into Bayes’ theorem.</p>
+        <span class="math">P(H | A) = 0.90q / [0.90q + 0.05(1 − q)]</span>
+        <div class="alert-model">
+          <div class="control">
+            <label for="prior-rate">Prior defect rate (%)</label>
+            <input id="prior-rate" type="range" min="1" max="30" step="1" value="1">
+          </div>
+          <div aria-live="polite">
+            <p>Per 10,000 products, expect <output id="true-alerts" for="prior-rate">90</output> alerts on defective products and <output id="false-alerts" for="prior-rate">495</output> on sound products.</p>
+            <p>Probability of a defect given an alert &nbsp; <output class="posterior-output" id="alert-posterior" for="prior-rate">15.38%</output></p>
+          </div>
+        </div>
+        <p>At a 1% defect rate, the chance of a defect rises to about 15% after an alert. At a 10% defect rate, it rises to about 67%. The alert has the same properties in both cases. The prior matters because even a low false-alert rate can generate many alerts when most products are sound. A defect rate from a different production line could give misleading posteriors.</p>
+      </article>
+
+      <article class="panel example" aria-labelledby="binomial-title">
+        <h3 id="binomial-title">Estimating a pass probability from 10 trials</h3>
+        <p>Suppose 8 of 10 trials pass. Model the trials as conditionally independent given a common pass probability θ. The binomial model gives the likelihood for the observed count K = 8.</p>
+        <span class="math">L(θ; K = 8) = P(K = 8 | θ) = 45 θ⁸(1 − θ)²</span>
+        <p>A Beta(α, β) prior has density proportional to θ<sup>α−1</sup>(1 − θ)<sup>β−1</sup>. Multiplying by the likelihood adds 8 to α and 2 to β, giving the Beta(α + 8, β + 2) posterior.</p>
+        <div class="table-wrap">
+          <table aria-label="Effect of three Beta priors on the posterior after 8 passes in 10 trials">
+            <thead><tr><th scope="col">Prior</th><th scope="col">Prior mean</th><th scope="col">Posterior</th><th scope="col">Posterior mean</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Beta(1, 1)</th><td>0.50</td><td>Beta(9, 3)</td><td>0.75</td></tr>
+              <tr><th scope="row">Beta(2, 8)</th><td>0.20</td><td>Beta(10, 10)</td><td>0.50</td></tr>
+              <tr><th scope="row">Beta(20, 80)</th><td>0.20</td><td>Beta(28, 82)</td><td>≈ 0.255</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The last two priors have the same mean. Beta(20, 80) is more concentrated, so 10 trials shift it less. In this model, the posterior mean (α + k)/(α + β + n) gives increasing weight to the observed proportion k/n as n grows with α and β fixed.</p>
+        <p>A prior based on comparable historical trials can stabilize estimates with little data. A concentrated prior based on a different process can pull the estimate away from what the new data suggest. Comparing plausible priors shows how sensitive the conclusion is. The likelihood matters too, since dependence between trials or changing pass probabilities would undermine this binomial model.</p>
+      </article>
+    </section>
+
+    <footer><span>Filippo Ferretti · Statistics · Homework 7</span><a href="#top">Back to top ↑</a></footer>
+  </main>
+  <script id="probability-models">
+    const successProbability = 0.30;
+
+    function binomialMasses(n, p) {
+      const masses = [(1 - p) ** n];
+      for (let k = 0; k < n; k++) {
+        // Use the ratio of consecutive binomial probabilities.
+        masses.push(masses[k] * (n - k) / (k + 1) * p / (1 - p));
+      }
+      const total = masses.reduce((sum, mass) => sum + mass, 0);
+      return masses.map(mass => mass / total);
+    }
+
+    function bernoulliStudy(n) {
+      const masses = binomialMasses(n, successProbability);
+      const countSD = Math.sqrt(n * successProbability * (1 - successProbability));
+      let tail = 0;
+      let cdf = 0;
+      const points = masses.map((mass, k) => {
+        // Compare integers to keep the endpoints 0.20 and 0.40 inside the band.
+        if (5 * k < n || 5 * k > 2 * n) tail += mass;
+        cdf += mass;
+        return {
+          mean: k / n,
+          z: (k - n * successProbability) / countSD,
+          mass,
+          cdf: k === n ? 1 : cdf
+        };
+      });
+      return { points, tail, sd: countSD / n };
+    }
+
+    function normalCDF(z) {
+      const steps = 64;
+      const width = Math.abs(z) / steps;
+      const density = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+      let area = density(0) + density(Math.abs(z));
+      for (let i = 1; i < steps; i++) {
+        area += (i % 2 === 0 ? 2 : 4) * density(i * width);
+      }
+      return 0.5 + Math.sign(z) * area * width / 3;
+    }
+
+    function alertStudy(priorPercent) {
+      const defective = 100 * priorPercent;
+      const trueAlerts = 0.90 * defective;
+      const falseAlerts = 0.05 * (10000 - defective);
+      return { trueAlerts, falseAlerts, posterior: trueAlerts / (trueAlerts + falseAlerts) };
+    }
+  </script>
+  <script id="interactive-examples">
+    const byId = id => document.getElementById(id);
+    const sampleSize = byId("sample-size");
+    const priorRate = byId("prior-rate");
+    const meanPlot = byId("mean-plot");
+    const cltPlot = byId("clt-plot");
+    const percent = value => (100 * value).toFixed(2) + "%";
+    const normalCurve = Array.from({ length: 141 }, (_, index) => {
+      const z = -3.5 + index * 0.05;
+      return [z, normalCDF(z)];
+    });
+    let study;
+
+    function drawAxes(canvas, config) {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const pixelRatio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      const left = 43, right = width - 13, top = 21, bottom = height - 33;
+      const x = value => left + (right - left) * (value - config.min) / (config.max - config.min);
+      const y = value => bottom - (bottom - top) * value / config.yMax;
+
+      if (config.band) {
+        const [lo, hi] = config.band;
+        ctx.fillStyle = "#e5f1e7";
+        ctx.fillRect(x(lo), top, x(hi) - x(lo), bottom - top);
+      }
+
+      ctx.font = "11px system-ui, sans-serif";
+      ctx.fillStyle = "#4d655f";
+      ctx.strokeStyle = "#d6e0d5";
+      ctx.lineWidth = 1;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (const tick of config.yTicks) {
+        ctx.beginPath();
+        ctx.moveTo(left, y(tick));
+        ctx.lineTo(right, y(tick));
+        ctx.stroke();
+        ctx.fillText(config.formatY(tick), left - 6, y(tick));
+      }
+
+      ctx.strokeStyle = "#82988c";
+      ctx.beginPath();
+      ctx.moveTo(left, top);
+      ctx.lineTo(left, bottom);
+      ctx.lineTo(right, bottom);
+      for (const tick of config.xTicks) {
+        ctx.moveTo(x(tick), bottom);
+        ctx.lineTo(x(tick), bottom + 4);
+      }
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (const tick of config.xTicks) ctx.fillText(String(tick), x(tick), bottom + 6);
+      ctx.fillText(config.xLabel, (left + right) / 2, height - 12);
+      ctx.textAlign = "left";
+      ctx.fillText(config.yLabel, left, 1);
+      return { ctx, x, y, left, right, top, bottom };
+    }
+
+    function drawMean(points) {
+      const { ctx, x, y, top, bottom } = drawAxes(meanPlot, {
+        min: 0, max: 1, yMax: 0.30,
+        band: [0.20, 0.40],
+        xTicks: [0, 0.2, 0.4, 0.6, 0.8, 1],
+        yTicks: [0, 0.1, 0.2, 0.3],
+        formatY: value => Math.round(100 * value) + "%",
+        xLabel: "Sample mean", yLabel: "Probability mass"
+      });
+      ctx.strokeStyle = "#954b33";
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x(successProbability), top);
+      ctx.lineTo(x(successProbability), bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = "#126c62";
+      ctx.lineWidth = points.length < 50 ? 2.5 : 1;
+      ctx.beginPath();
+      for (const { mean, mass } of points) {
+        ctx.moveTo(x(mean), bottom);
+        ctx.lineTo(x(mean), y(mass));
+      }
+      ctx.stroke();
+    }
+
+    function drawCLT(points) {
+      const min = -3.5;
+      const max = 3.5;
+      const { ctx, x, y, left, right, top, bottom } = drawAxes(cltPlot, {
+        min, max, yMax: 1,
+        xTicks: [-3, -2, -1, 0, 1, 2, 3],
+        yTicks: [0, 0.25, 0.5, 0.75, 1],
+        formatY: value => String(value),
+        xLabel: "Standardized mean", yLabel: "Cumulative probability"
+      });
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(left - 1, top - 1, right - left + 2, bottom - top + 2);
+      ctx.clip();
+
+      const firstVisible = points.findIndex(point => point.z >= min);
+      let previous = firstVisible > 0 ? points[firstVisible - 1].cdf : 0;
+      ctx.strokeStyle = "#126c62";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(left, y(previous));
+      for (const { z, cdf } of points.slice(firstVisible)) {
+        if (z > max) break;
+        const position = x(z);
+        ctx.lineTo(position, y(previous));
+        ctx.lineTo(position, y(cdf));
+        previous = cdf;
+      }
+      ctx.lineTo(right, y(previous));
+      ctx.stroke();
+
+      ctx.strokeStyle = "#954b33";
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(left, y(normalCurve[0][1]));
+      for (const [z, probability] of normalCurve.slice(1)) {
+        ctx.lineTo(x(z), y(probability));
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderPlots() {
+      if (!study || meanPlot.clientWidth === 0 || cltPlot.clientWidth === 0) return;
+      drawMean(study.points);
+      drawCLT(study.points);
+    }
+
+    function updateStudy() {
+      study = bernoulliStudy(Number(sampleSize.value));
+      byId("mean-tail").value = percent(study.tail);
+      byId("mean-sd").value = study.sd.toFixed(4);
+      renderPlots();
+    }
+
+    function updateAlert() {
+      const priorPercent = Number(priorRate.value);
+      const { trueAlerts, falseAlerts, posterior } = alertStudy(priorPercent);
+      byId("prior-value").value = priorPercent + "%";
+      byId("true-alerts").value = trueAlerts.toLocaleString("en-US");
+      byId("false-alerts").value = falseAlerts.toLocaleString("en-US");
+      byId("alert-posterior").value = percent(posterior);
+    }
+
+    sampleSize.addEventListener("change", updateStudy);
+    priorRate.addEventListener("input", updateAlert);
+    const observer = new ResizeObserver(renderPlots);
+    observer.observe(meanPlot);
+    observer.observe(cltPlot);
+    updateStudy();
+    updateAlert();
+  </script>
+</body>
+</html>
