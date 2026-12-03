@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pearson correlation, both least-squares regression lines, and the proof that independence implies zero covariance.">
+  <title>Homework 8 · Correlation and Regression</title>
+  <style>
+    :root {
+      --paper: #f5f4ed;
+      --panel: #fffef9;
+      --ink: #173638;
+      --muted: #4d655f;
+      --teal: #126c62;
+      --clay: #954b33;
+      --line: #d6e0d5;
+      --mint: #e5f1e7;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 85px; scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.6 var(--sans); }
+    h1, h2, h3, p, figure { margin: 0; }
+    p + p { margin-top: 9px; }
+    h1, h2 { font: 400 clamp(2.05rem, 3.8vw, 3.1rem)/1.07 var(--serif); letter-spacing: -.042em; }
+    h1 { font-size: clamp(2.7rem, 6.7vw, 5.2rem); line-height: .96; }
+    h1 em { color: var(--teal); font-weight: 400; }
+    h3 { font-size: 1.02rem; line-height: 1.3; margin-bottom: 8px; }
+    a { color: var(--teal); text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+    .wrap { width: min(1110px, calc(100% - 64px)); margin-inline: auto; }
+    .site-header { position: sticky; z-index: 3; top: 0; background: #f5f4edf7; border-bottom: 1px solid var(--line); }
+    .header-inner { min-height: 61px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-size: .71rem; font-weight: 750; letter-spacing: .13em; }
+    .brand span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: white; background: var(--ink); font: italic 18px var(--serif); letter-spacing: 0; }
+    .previous { display: flex; gap: 15px; align-items: center; font-size: .72rem; white-space: nowrap; }
+    .previous a { text-decoration: none; font-weight: 650; }
+    .previous a:hover { text-decoration: underline; }
+    .previous span { color: var(--muted); border-left: 1px solid var(--line); padding-left: 14px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .74fr); align-items: center; gap: clamp(25px, 6vw, 76px); padding: 55px 0 42px; }
+    .kicker { color: var(--teal); font-size: .71rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; margin-bottom: 13px; }
+    .byline { color: var(--muted); font-size: .82rem; margin-top: 18px; }
+    .hero-nav { padding: 20px 24px; background: #193b3d; border-radius: 10px; }
+    .hero-nav a { display: block; color: #f5fbf4; font: 400 clamp(1.05rem, 2.4vw, 1.45rem)/1.22 var(--serif); text-decoration: none; }
+    .hero-nav a + a { margin-top: 10px; border-top: 1px solid #537672; padding-top: 10px; }
+    .hero-nav a:hover { text-decoration: underline; }
+    .section { padding: 34px 0 39px; border-top: 1px solid var(--line); }
+    .section:last-of-type { border-bottom: 1px solid var(--line); }
+    .section h2 { margin-bottom: 13px; }
+    .intro { max-width: 760px; color: var(--muted); margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .panel { min-width: 0; padding: 17px 19px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .panel p { font-size: .89rem; }
+    .block { margin-top: 13px; }
+    .math { display: block; font: 400 clamp(1.03rem, 2.5vw, 1.26rem)/1.45 var(--serif); margin: 7px 0; overflow-wrap: anywhere; }
+    .math:last-child { margin-bottom: 0; }
+    .math sub, .math sup { font-size: .69em; }
+    .math-row { display: flex; flex-wrap: wrap; column-gap: 22px; }
+    .math-row span { white-space: nowrap; }
+    .data-grid { grid-template-columns: minmax(0, .54fr) minmax(0, 1fr); align-items: stretch; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .84rem; }
+    th, td { padding: 5px 10px; text-align: center; border-bottom: 1px solid var(--line); }
+    thead { background: #eef2e9; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .plot-shell { display: flex; flex-direction: column; }
+    .plot-shell h3 { margin-bottom: 4px; }
+    canvas { width: 100%; height: 243px; display: block; margin-top: 3px; }
+    fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 14px; min-width: 0; padding: 0; margin: 8px 0 0; border: 0; }
+    legend { margin-bottom: 2px; padding: 0; color: var(--muted); font-size: .77rem; }
+    label { display: inline-flex; align-items: center; min-height: 32px; gap: 6px; font-size: .81rem; font-weight: 650; cursor: pointer; }
+    input { accent-color: var(--teal); margin: 0; }
+    label i { width: 17px; border-top: 2px solid var(--teal); }
+    label .dashed { border-top: 2px dashed var(--clay); }
+    figcaption { margin-top: 7px; color: var(--muted); font-size: .79rem; }
+    .equations { margin-top: 13px; }
+    .result-panel { border-top: 3px solid var(--teal); }
+    .result-panel:nth-child(2) { border-top-color: var(--clay); }
+    .result-panel strong { color: var(--ink); font-weight: 400; }
+    .interpretation { margin: 10px 0 0; color: var(--muted); font-size: .86rem; }
+    .verification { margin-top: 13px; padding: 14px 18px; background: var(--mint); border-left: 3px solid var(--teal); border-radius: 0 8px 8px 0; }
+    .verification p { font-size: .88rem; }
+    footer { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; color: var(--muted); padding: 16px 0 28px; font-size: .75rem; }
+    @media (max-width: 850px) {
+      .wrap { width: calc(100% - 40px); }
+      .previous { gap: 10px; }
+      .previous span { display: none; }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 30px); }
+      .header-inner { min-height: 54px; }
+      .previous a:nth-child(-n+5) { display: none; }
+      .hero, .grid { grid-template-columns: 1fr; }
+      .hero { padding: 31px 0 25px; gap: 19px; }
+      .hero-nav { padding: 14px 17px; }
+      .byline { margin-top: 12px; }
+      .section { padding: 27px 0 32px; }
+      .panel { padding: 14px; }
+      canvas { height: 224px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      .site-header, .hero-nav, fieldset, footer a { display: none; }
+      .wrap { width: 100%; }
+      .hero { display: block; padding: 0 0 20px; }
+      .panel, .verification { break-inside: avoid; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><span aria-hidden="true">ff</span> STATISTICS</a>
+      <nav class="previous" aria-label="Previous homework">
+        <a href="hw1_1_solution.html">HW 1.1</a>
+        <a href="hw1_2_solution.html">HW 1.2</a>
+        <a href="hw2_solution.html">HW 2</a>
+        <a href="hw3_solution.html">HW 3</a>
+        <a href="hw4_solution.html">HW 4</a>
+        <a href="hw5_solution.html">HW 5</a>
+        <a href="hw6_solution.html">HW 6</a>
+        <a href="hw7_solution.html">HW 7</a>
+        <span>Filippo Ferretti</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="hero">
+      <div>
+        <p class="kicker">Homework 8</p>
+        <h1>Correlation<br><em>and regression</em></h1>
+        <p class="byline">Filippo Ferretti</p>
+      </div>
+      <nav class="hero-nav" aria-label="Homework sections">
+        <a href="#least-squares">Correlation and least squares</a>
+        <a href="#example">Both regression lines</a>
+        <a href="#independence">Independence and zero correlation</a>
+      </nav>
+    </header>
+
+    <section class="section" id="least-squares" aria-labelledby="least-squares-title">
+      <h2 id="least-squares-title">Correlation and least squares</h2>
+      <p class="intro">Pearson’s correlation measures the strength and direction of a linear association. Least-squares regression uses that association to predict one variable from the other.</p>
+      <div class="grid">
+        <article class="panel">
+          <h3>Pearson’s r</h3>
+          <p>For paired observations (x<sub>i</sub>, y<sub>i</sub>), let x̄ and ȳ be the sample means and define the centered sums.</p>
+          <div class="math math-row">
+            <span>S<sub>xx</sub> = ∑(x<sub>i</sub> − x̄)²</span>
+            <span>S<sub>yy</sub> = ∑(y<sub>i</sub> − ȳ)²</span>
+            <span>S<sub>xy</sub> = ∑(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ)</span>
+          </div>
+          <span class="math">r = S<sub>xy</sub> / √(S<sub>xx</sub>S<sub>yy</sub>)</span>
+          <p>For two nonconstant variables, r is symmetric, unitless and lies in [−1, 1] by the Cauchy–Schwarz inequality. Values near ±1 indicate a strong linear association. An r of zero means the sample covariance is zero.</p>
+        </article>
+        <article class="panel">
+          <h3>Solving for the intercept a and slope b</h3>
+          <p>To fit Y on X, minimize the sum of squared vertical residuals for ŷ = a + bx.</p>
+          <span class="math">Q(a,b) = ∑(y<sub>i</sub> − a − bx<sub>i</sub>)²</span>
+          <p>Setting ∂Q/∂a = 0 gives ∑(y<sub>i</sub> − a − bx<sub>i</sub>) = 0, so a = ȳ − bx̄. Substituting it gives the quadratic below.</p>
+          <span class="math">Q(ȳ − bx̄,b) = S<sub>yy</sub> − 2bS<sub>xy</sub> + b²S<sub>xx</sub></span>
+          <p>Its derivative is −2S<sub>xy</sub> + 2bS<sub>xx</sub>. Since S<sub>xx</sub> &gt; 0, the positive quadratic coefficient ensures a unique minimum.</p>
+          <div class="math math-row">
+            <span>b = S<sub>xy</sub>/S<sub>xx</sub></span>
+            <span>a = ȳ − bx̄</span>
+          </div>
+        </article>
+      </div>
+      <article class="panel block">
+        <h3>Reversing the direction of prediction</h3>
+        <p>Fitting X on Y minimizes squared horizontal residuals on the same scatterplot. Swapping the variables gives x̂ = c + dy.</p>
+        <div class="math math-row">
+          <span>d = S<sub>xy</sub>/S<sub>yy</sub></span>
+          <span>c = x̄ − dȳ</span>
+        </div>
+        <p>With sample standard deviations s<sub>x</sub> and s<sub>y</sub>, the slopes are b = r(s<sub>y</sub>/s<sub>x</sub>) and d = r(s<sub>x</sub>/s<sub>y</sub>). Both lines pass through (x̄, ȳ). They generally differ because they minimize errors along different axes.</p>
+      </article>
+    </section>
+
+    <section class="section" id="example" aria-labelledby="example-title">
+      <h2 id="example-title">Both regression lines</h2>
+      <p class="intro">This illustrative dataset pairs practice time (X, hours) with time to complete a task (Y, minutes). Its negative correlation makes the role of the sign in the geometric mean explicit.</p>
+      <div class="grid data-grid">
+        <div class="panel">
+          <h3>Paired observations</h3>
+          <div class="table-wrap">
+            <table aria-label="Practice time and completion time">
+              <thead><tr><th scope="col">X · Hours</th><th scope="col">Y · Minutes</th></tr></thead>
+              <tbody id="observations">
+                <tr><td>1</td><td>12</td></tr>
+                <tr><td>2</td><td>8</td></tr>
+                <tr><td>3</td><td>10</td></tr>
+                <tr><td>4</td><td>7</td></tr>
+                <tr><td>5</td><td>9</td></tr>
+                <tr><td>6</td><td>4</td></tr>
+                <tr><td>7</td><td>6</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <figure class="panel plot-shell">
+          <h3>Scatterplot and fitted lines</h3>
+          <canvas id="scatter" role="img" aria-label="Practice hours on the horizontal axis and completion minutes on the vertical axis. Seven observations show a downward trend. The open circle is at the mean, four hours and eight minutes. The checkboxes control the fitted lines."></canvas>
+          <fieldset id="line-controls">
+            <legend>Show fitted lines</legend>
+            <label><input id="show-y-on-x" type="checkbox" checked><i aria-hidden="true"></i> Y on X</label>
+            <label><input id="show-x-on-y" type="checkbox" checked><i class="dashed" aria-hidden="true"></i> X on Y</label>
+          </fieldset>
+          <figcaption>The open circle marks the mean point (4, 8). The dashed line plots x̂ = c + dy on the same X and Y axes as the solid line.</figcaption>
+        </figure>
+      </div>
+
+      <div class="panel block">
+        <h3>Means and centered sums</h3>
+        <div class="math math-row">
+          <span>x̄ = <span id="mean-x">4</span></span>
+          <span>ȳ = <span id="mean-y">8</span></span>
+          <span>S<sub>xx</sub> = <span id="sum-xx">28</span></span>
+          <span>S<sub>yy</sub> = <span id="sum-yy">42</span></span>
+          <span>S<sub>xy</sub> = <span id="sum-xy">−27</span></span>
+        </div>
+      </div>
+      <div class="grid equations">
+        <article class="panel result-panel">
+          <h3>Y on X</h3>
+          <p>b = −27/28 and a = 83/7.</p>
+          <strong class="math" id="y-equation">ŷ = 11.8571 − 0.9643x</strong>
+        </article>
+        <article class="panel result-panel">
+          <h3>X on Y</h3>
+          <p>d = −27/42 and c = 64/7.</p>
+          <strong class="math" id="x-equation">x̂ = 9.1429 − 0.6429y</strong>
+        </article>
+      </div>
+      <p class="interpretation">The Y-on-X fit associates each additional hour of practice with about 0.96 fewer minutes of predicted completion time in this dataset.</p>
+      <div class="verification">
+        <h3>Verifying the geometric mean relationship</h3>
+        <span class="math">bd = S<sub>xy</sub>²/(S<sub>xx</sub>S<sub>yy</sub>) = r² &emsp; ⇒ &emsp; r = sign(S<sub>xy</sub>)√(bd)</span>
+        <p>From the data, r = −27/√(28 × 42) ≈ <strong id="correlation">−0.7873</strong>. The product of the unrounded slopes is 729/1176 ≈ <strong id="slope-product">0.6199</strong>, so √(bd) ≈ <strong id="slope-root">0.7873</strong>.</p>
+        <p>In general, √(bd) gives |r|. For nonnegative slopes this is the usual geometric mean. For two negative slopes, take the geometric mean of their magnitudes and restore their common negative sign to recover r.</p>
+      </div>
+    </section>
+
+    <section class="section" id="independence" aria-labelledby="independence-title">
+      <h2 id="independence-title">Why independence implies zero correlation</h2>
+      <div class="grid">
+        <article class="panel">
+          <h3>Proof</h3>
+          <p>Let X and Y be independent random variables with finite second moments. Their joint law is the product of their marginal laws, so the expectation of XY factors.</p>
+          <span class="math">E[XY] = ∫∫ xy dP<sub>X</sub>(x) dP<sub>Y</sub>(y) = E[X]E[Y]</span>
+          <p>Therefore their population covariance is zero.</p>
+          <span class="math">Cov(X,Y) = E[XY] − E[X]E[Y] = 0</span>
+          <p>If both variances are positive, the population correlation ρ = Cov(X,Y)/(σ<sub>x</sub>σ<sub>y</sub>) is zero. If either variance is zero, the covariance is still zero and ρ is undefined.</p>
+        </article>
+        <article class="panel">
+          <h3>The converse can fail</h3>
+          <p>Let X take −1, 0 and 1 with equal probability and let Y = X². Then E[X] = 0 and E[XY] = E[X³] = 0, so their covariance and correlation are both zero.</p>
+          <p>Yet P(Y = 0 | X = 0) = 1, while P(Y = 0) = 1/3. Knowing X changes the probability of Y = 0, which shows dependence.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer><span>Filippo Ferretti · Statistics · Homework 8</span><a href="#top">Back to top ↑</a></footer>
+  </main>
+  <script id="statistics-core">
+    function fitRegressions(pairs) {
+      if (pairs.length < 2) throw new RangeError("At least two observations are required.");
+      const totals = pairs.reduce(([xTotal, yTotal], [x, y]) => [xTotal + x, yTotal + y], [0, 0]);
+      const [meanX, meanY] = totals.map(total => total / pairs.length);
+      let xx = 0;
+      let yy = 0;
+      let xy = 0;
+      for (const [x, y] of pairs) {
+        const dx = x - meanX;
+        const dy = y - meanY;
+        xx += dx * dx;
+        yy += dy * dy;
+        xy += dx * dy;
+      }
+      if (xx === 0 || yy === 0) throw new RangeError("The pair of fits requires two nonconstant variables.");
+      const b = xy / xx;
+      const d = xy / yy;
+      return {
+        meanX, meanY, xx, yy, xy, b, d,
+        a: meanY - b * meanX,
+        c: meanX - d * meanY,
+        r: xy / Math.sqrt(xx * yy)
+      };
+    }
+  </script>
+  <script id="page-controls">
+    const byId = id => document.getElementById(id);
+    const pairs = Array.from(byId("observations").rows, row =>
+      Array.from(row.cells, cell => Number(cell.textContent))
+    );
+    const fit = fitRegressions(pairs);
+    const slopeProduct = fit.b * fit.d;
+    const format = (value, digits) => value.toFixed(digits).replace("-", "−");
+    const values = {
+      "mean-x": fit.meanX, "mean-y": fit.meanY,
+      "sum-xx": fit.xx, "sum-yy": fit.yy, "sum-xy": fit.xy
+    };
+    for (const [id, value] of Object.entries(values)) byId(id).textContent = String(value).replace("-", "−");
+    const equation = (intercept, slope, predictor) =>
+      format(intercept, 4) + (slope < 0 ? " − " : " + ") + format(Math.abs(slope), 4) + predictor;
+    byId("y-equation").textContent = "ŷ = " + equation(fit.a, fit.b, "x");
+    byId("x-equation").textContent = "x̂ = " + equation(fit.c, fit.d, "y");
+    byId("correlation").textContent = format(fit.r, 4);
+    byId("slope-product").textContent = format(slopeProduct, 4);
+    byId("slope-root").textContent = format(Math.sqrt(slopeProduct), 4);
+
+    const canvas = byId("scatter");
+    const ctx = canvas.getContext("2d");
+    const showYOnX = byId("show-y-on-x");
+    const showXOnY = byId("show-x-on-y");
+    function drawScatter() {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!ctx || width === 0 || height === 0) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const left = 31, right = width - 12, top = 23, bottom = height - 33;
+      const minX = 0, maxX = 8, minY = 2, maxY = 14;
+      const screenX = x => left + (right - left) * (x - minX) / (maxX - minX);
+      const screenY = y => bottom - (bottom - top) * (y - minY) / (maxY - minY);
+
+      ctx.font = "11px system-ui, sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#4d655f";
+      ctx.strokeStyle = "#d6e0d5";
+      ctx.textAlign = "right";
+      for (let y = minY; y <= maxY; y += 2) {
+        const py = screenY(y);
+        ctx.beginPath();
+        ctx.moveTo(left, py);
+        ctx.lineTo(right, py);
+        ctx.stroke();
+        ctx.fillText(String(y), left - 6, py);
+      }
+      ctx.strokeStyle = "#82988c";
+      ctx.beginPath();
+      ctx.moveTo(left, top);
+      ctx.lineTo(left, bottom);
+      ctx.lineTo(right, bottom);
+      for (let x = minX; x <= maxX; x++) {
+        const px = screenX(x);
+        ctx.moveTo(px, bottom);
+        ctx.lineTo(px, bottom + 4);
+      }
+      ctx.stroke();
+      ctx.textBaseline = "top";
+      ctx.textAlign = "center";
+      for (let x = minX; x <= maxX; x++) ctx.fillText(String(x), screenX(x), bottom + 6);
+      ctx.fillText("Practice time (hours)", (left + right) / 2, height - 12);
+      ctx.textAlign = "left";
+      ctx.fillText("Completion time (minutes)", left, 1);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(left, top, right - left, bottom - top);
+      ctx.clip();
+
+      function drawFit(start, end, color, dash) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(screenX(start[0]), screenY(start[1]));
+        ctx.lineTo(screenX(end[0]), screenY(end[1]));
+        ctx.stroke();
+      }
+
+      if (showYOnX.checked) {
+        drawFit([minX, fit.a + fit.b * minX], [maxX, fit.a + fit.b * maxX], "#126c62", []);
+      }
+      if (showXOnY.checked) {
+        drawFit([fit.c + fit.d * minY, minY], [fit.c + fit.d * maxY, maxY], "#954b33", [7, 5]);
+      }
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#173638";
+      for (const [x, y] of pairs) {
+        ctx.beginPath();
+        ctx.arc(screenX(x), screenY(y), 4, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(screenX(fit.meanX), screenY(fit.meanY), 5, 0, 2 * Math.PI);
+      ctx.fillStyle = "#fffef9";
+      ctx.fill();
+      ctx.strokeStyle = "#173638";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    byId("line-controls").addEventListener("change", drawScatter);
+    const observer = new ResizeObserver(drawScatter);
+    observer.observe(canvas);
+    drawScatter();
+  </script>
+</body>
+</html>
