@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Poisson arrival and interarrival distributions, the Cauchy–Schwarz inequality, and R² in quadratic regression.">
+  <title>Homework 9 · Poisson Processes and Quadratic Regression</title>
+  <style>
+    :root {
+      --paper: #f5f4ed;
+      --panel: #fffef9;
+      --ink: #173638;
+      --muted: #4d655f;
+      --teal: #126c62;
+      --clay: #954b33;
+      --line: #d6e0d5;
+      --mint: #e5f1e7;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 85px; scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.6 var(--sans); }
+    h1, h2, h3, p, figure { margin: 0; }
+    p + p { margin-top: 9px; }
+    h1, h2 { font: 400 clamp(2.05rem, 3.8vw, 3.1rem)/1.07 var(--serif); letter-spacing: -.042em; }
+    h1 { font-size: clamp(2.58rem, 5.85vw, 4.65rem); line-height: .98; }
+    h1 em { color: var(--teal); font-weight: 400; }
+    h3 { font-size: 1.04rem; line-height: 1.3; margin-bottom: 8px; }
+    a { color: var(--teal); text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+    .wrap { width: min(1110px, calc(100% - 64px)); margin-inline: auto; }
+    .site-header { position: sticky; z-index: 3; top: 0; background: #f5f4edf7; border-bottom: 1px solid var(--line); }
+    .header-inner { min-height: 61px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-size: .71rem; font-weight: 750; letter-spacing: .13em; }
+    .brand span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: white; background: var(--ink); font: italic 18px var(--serif); letter-spacing: 0; }
+    .previous { display: flex; gap: 14px; align-items: center; font-size: .72rem; white-space: nowrap; }
+    .previous a { text-decoration: none; font-weight: 650; }
+    .previous a:hover { text-decoration: underline; }
+    .previous span { color: var(--muted); border-left: 1px solid var(--line); padding-left: 14px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr); align-items: center; gap: clamp(24px, 5vw, 60px); padding: 51px 0 42px; }
+    .kicker { color: var(--teal); font-size: .71rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; margin-bottom: 12px; }
+    .byline { color: var(--muted); font-size: .82rem; margin-top: 17px; }
+    .hero-nav { padding: 17px 22px; background: #193b3d; border-radius: 10px; }
+    .hero-nav a { display: block; color: #f5fbf4; font: 400 clamp(1.05rem, 2.3vw, 1.4rem)/1.22 var(--serif); text-decoration: none; }
+    .hero-nav a + a { margin-top: 9px; border-top: 1px solid #537672; padding-top: 9px; }
+    .hero-nav a:hover { text-decoration: underline; }
+    .section { padding: 33px 0 37px; border-top: 1px solid var(--line); }
+    .section:last-of-type { border-bottom: 1px solid var(--line); }
+    .section h2 { margin-bottom: 12px; }
+    .intro { max-width: 840px; color: var(--muted); margin-bottom: 15px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .data-grid { grid-template-columns: minmax(0, .56fr) minmax(0, 1fr); align-items: stretch; }
+    .panel { min-width: 0; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .panel p, .prose { font-size: .9rem; }
+    .block { margin-top: 13px; }
+    .small { color: var(--muted); font-size: .81rem !important; }
+    .math { display: block; font: 400 clamp(1rem, 2.5vw, 1.22rem)/1.47 var(--serif); margin: 7px 0; overflow-wrap: anywhere; }
+    .math:last-child { margin-bottom: 0; }
+    .math sub, .math sup { font-size: .72em; }
+    .math-row { display: flex; flex-wrap: wrap; column-gap: 22px; row-gap: 2px; }
+    .math-row > span { min-width: 0; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .83rem; }
+    th, td { padding: 6px 10px; text-align: center; border-bottom: 1px solid var(--line); }
+    thead { background: #edf2e8; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    .row-head th:first-child { text-align: left; }
+    .simulation-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px; margin-bottom: 11px; }
+    .simulation-bar h3 { margin-bottom: 2px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px 15px; }
+    .controls label { display: inline-flex; align-items: center; gap: 7px; font-size: .81rem; font-weight: 650; }
+    select { color: var(--ink); background: var(--panel); border: 1px solid #abc1b4; border-radius: 5px; min-height: 35px; padding: 4px 8px; font: inherit; }
+    canvas { width: 100%; height: 222px; display: block; margin-top: 3px; }
+    #regression-chart { height: 244px; }
+    figcaption { margin-top: 6px; color: var(--muted); font-size: .78rem; }
+    .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 15px; }
+    .legend > span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 16px; height: 0; border-top: 2px solid var(--teal); }
+    .legend .bars { height: 9px; border: 1px solid #7ba89a; border-radius: 2px; background: #cde5da; }
+    .legend .theory { border-color: var(--teal); }
+    .legend .line-fit { border-top: 2px dashed var(--clay); }
+    .moment-note { margin-top: 9px; }
+    .proof-heading { margin-top: 18px; }
+    .result { margin-top: 13px; padding: 13px 17px; background: var(--mint); border-left: 3px solid var(--teal); border-radius: 0 8px 8px 0; }
+    .result p { font-size: .89rem; }
+    .result h3 { margin-bottom: 6px; }
+    footer { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; color: var(--muted); padding: 16px 0 28px; font-size: .75rem; }
+    @media (max-width: 850px) {
+      .wrap { width: calc(100% - 40px); }
+      .previous { gap: 10px; }
+      .previous span { display: none; }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 30px); }
+      .header-inner { min-height: 54px; }
+      .previous a:nth-child(-n+6) { display: none; }
+      .hero, .grid { grid-template-columns: 1fr; }
+      .hero { padding: 31px 0 25px; gap: 19px; }
+      .hero-nav { padding: 14px 17px; }
+      .byline { margin-top: 12px; }
+      .section { padding: 27px 0 32px; }
+      .panel { padding: 13px; }
+      canvas { height: 200px; }
+      #regression-chart { height: 218px; }
+      table { font-size: .75rem; }
+      th, td { padding: 5px 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      .site-header, .hero-nav, .controls, footer a { display: none; }
+      .wrap { width: 100%; }
+      .hero { display: block; padding: 0 0 20px; }
+      .panel, .result { break-inside: avoid; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><span aria-hidden="true">ff</span> STATISTICS</a>
+      <nav class="previous" aria-label="Previous homework">
+        <a href="hw1_1_solution.html">HW 1.1</a>
+        <a href="hw1_2_solution.html">HW 1.2</a>
+        <a href="hw2_solution.html">HW 2</a>
+        <a href="hw3_solution.html">HW 3</a>
+        <a href="hw4_solution.html">HW 4</a>
+        <a href="hw5_solution.html">HW 5</a>
+        <a href="hw6_solution.html">HW 6</a>
+        <a href="hw7_solution.html">HW 7</a>
+        <a href="hw8_solution.html">HW 8</a>
+        <span>Filippo Ferretti</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="hero">
+      <div>
+        <p class="kicker">Homework 9</p>
+        <h1>Poisson processes<br><em>&amp; quadratic regression</em></h1>
+        <p class="byline">Filippo Ferretti</p>
+      </div>
+      <nav class="hero-nav" aria-label="Homework sections">
+        <a href="#poisson">1 · Poisson process</a>
+        <a href="#cauchy">1.B · Cauchy–Schwarz</a>
+        <a href="#quadratic">2 · Quadratic regression</a>
+      </nav>
+    </header>
+
+    <section class="section" id="poisson" aria-labelledby="poisson-title">
+      <h2 id="poisson-title">Arrival and interarrival times</h2>
+      <p class="intro">Let N(t) count the events up to time t in a homogeneous Poisson process with rate λ &gt; 0. Counts in disjoint time intervals are independent, and the count in an interval of length t has distribution Poisson(λt). Write T<sub>k</sub> for the time of the k-th event, T<sub>0</sub> = 0, and W<sub>k</sub> = T<sub>k</sub> − T<sub>k−1</sub> for the preceding gap.</p>
+
+      <article class="panel">
+        <div class="simulation-bar">
+          <div>
+            <h3>Simulation of 8,000 paths</h3>
+            <p class="small">Each path contributes one value of W<sub>k</sub> and one value of T<sub>k</sub>.</p>
+          </div>
+          <div class="controls">
+            <label for="rate">Rate λ
+              <select id="rate">
+                <option value="0.5">0.5</option><option value="1">1</option>
+                <option value="2" selected>2</option><option value="4">4</option>
+              </select>
+            </label>
+            <label for="arrival-index">Arrival k
+              <select id="arrival-index">
+                <option value="1">1</option><option value="2">2</option>
+                <option value="3" selected>3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <p>For each path, draw independent U<sub>j</sub> uniformly on (0, 1), then set W<sub>j</sub> = −log(1 − U<sub>j</sub>)/λ and T<sub>k</sub> = ∑<sub>j=1</sub><sup>k</sup> W<sub>j</sub>. The inverse transform gives P(W<sub>j</sub> &gt; t) = P(U<sub>j</sub> &gt; 1 − e<sup>−λt</sup>) = e<sup>−λt</sup> for t ≥ 0. The simulation uses a fixed random seed for reproducibility.</p>
+      </article>
+      <div class="grid block">
+        <figure class="panel">
+          <h3>Interarrival time W<sub><span id="gap-index">3</span></sub></h3>
+          <canvas id="gap-chart" role="img" aria-label="Empirical density of the interarrival time compared with its theoretical exponential density."></canvas>
+          <figcaption class="legend">
+            <span><i class="bars" aria-hidden="true"></i> Empirical histogram</span>
+            <span><i class="theory" aria-hidden="true"></i> <span id="gap-law">Exponential, rate 2</span></span>
+          </figcaption>
+        </figure>
+        <figure class="panel">
+          <h3>Arrival time T<sub><span id="time-index">3</span></sub></h3>
+          <canvas id="time-chart" role="img" aria-label="Empirical density of the arrival time compared with its theoretical gamma density."></canvas>
+          <figcaption class="legend">
+            <span><i class="bars" aria-hidden="true"></i> Empirical histogram</span>
+            <span><i class="theory" aria-hidden="true"></i> <span id="time-law">Gamma, shape 3, rate 2</span></span>
+          </figcaption>
+        </figure>
+      </div>
+      <noscript><p class="small block">Enable JavaScript to draw the histograms and change λ or k.</p></noscript>
+      <div class="panel block">
+        <h3>Empirical and theoretical moments</h3>
+        <div class="table-wrap">
+          <table class="row-head" aria-label="Empirical and theoretical means and variances">
+            <thead><tr><th scope="col">Variable</th><th scope="col">Quantity</th><th scope="col">Empirical</th><th scope="col">Theory</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Gap W<sub>k</sub></th><td>Mean</td><td id="gap-mean">0.5027</td><td id="gap-mean-ref">0.5000</td></tr>
+              <tr><th scope="row">Gap W<sub>k</sub></th><td>Variance</td><td id="gap-var">0.2496</td><td id="gap-var-ref">0.2500</td></tr>
+              <tr><th scope="row">Arrival T<sub>k</sub></th><td>Mean</td><td id="time-mean">1.5005</td><td id="time-mean-ref">1.5000</td></tr>
+              <tr><th scope="row">Arrival T<sub>k</sub></th><td>Variance</td><td id="time-var">0.7582</td><td id="time-var-ref">0.7500</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small moment-note" id="poisson-reading" aria-live="polite">At λ = 2 and k = 3, the mean gap is about 0.5027 versus 0.5000 in theory, and the mean arrival time is about 1.5005 versus 1.5000.</p>
+        <p>Each histogram divides bin counts by 8,000 times the bin width to estimate density. Both histograms follow their theoretical densities up to simulation noise. The gap law stays exponential as k changes. T<sub>k</sub> sums k gaps, so its mean and variance grow with k. At k = 1, the samples coincide because T<sub>1</sub> = W<sub>1</sub>.</p>
+      </div>
+
+      <h3 class="proof-heading">Deriving the two distributions</h3>
+      <div class="grid">
+        <article class="panel">
+          <h3>Arrival times are gamma</h3>
+          <p>By time t, the k-th event has arrived exactly when the count has reached k. Using the Poisson probabilities for N(t), for t ≥ 0 we get</p>
+          <span class="math">P(T<sub>k</sub> ≤ t) = P(N(t) ≥ k)</span>
+          <span class="math">= 1 − e<sup>−λt</sup> ∑<sub>j=0</sub><sup>k−1</sup> (λt)<sup>j</sup>/j!</span>
+          <p>On differentiating, consecutive terms cancel, leaving</p>
+          <span class="math">f<sub>Tₖ</sub>(t) = λ<sup>k</sup> t<sup>k−1</sup> e<sup>−λt</sup>/(k−1)! &ensp; (t &gt; 0).</span>
+          <p>This is Gamma(k, rate λ), also called Erlang(k, λ) for integer k. For k = 1 it gives the first waiting time, Exp(λ).</p>
+        </article>
+        <article class="panel">
+          <h3>Interarrival times are independent exponentials</h3>
+          <p>Fix 0 &lt; t<sub>1</sub> &lt; … &lt; t<sub>k</sub> and take disjoint windows [t<sub>j</sub>, t<sub>j</sub> + h<sub>j</sub>). Requiring every T<sub>j</sub> to lie in its window means exactly one event in each earlier window, zero elsewhere before t<sub>k</sub>, and at least one in the last window.</p>
+          <p>Independent increments and the Poisson probabilities give</p>
+          <span class="math">e<sup>−λtₖ</sup> (∏<sub>j=1</sub><sup>k−1</sup> λh<sub>j</sub>) (1 − e<sup>−λhₖ</sup>).</span>
+          <p>This equals the integral of λ<sup>k</sup>e<sup>−λuₖ</sup> over the product of the windows, giving the joint arrival density λ<sup>k</sup>e<sup>−λtₖ</sup> on the ordered region.</p>
+          <p>The change of variables w<sub>j</sub> = t<sub>j</sub> − t<sub>j−1</sub> has Jacobian determinant 1. Since t<sub>k</sub> = ∑ w<sub>j</sub>, the joint gap density for w<sub>j</sub> &gt; 0 factors as</p>
+          <span class="math">∏<sub>j=1</sub><sup>k</sup> λe<sup>−λwⱼ</sup>.</span>
+          <p>Each factor is an Exp(λ) density, so the gaps are independent and identically distributed.</p>
+        </article>
+      </div>
+      <p class="small block">Integrating t and t² against the exponential density gives E[W<sub>k</sub>] = 1/λ and E[W<sub>k</sub>²] = 2/λ², hence Var(W<sub>k</sub>) = 1/λ². Summing k independent gaps gives E[T<sub>k</sub>] = k/λ and Var(T<sub>k</sub>) = k/λ². The empirical variance uses the average of squared deviations from the empirical mean.</p>
+    </section>
+
+    <section class="section" id="cauchy" aria-labelledby="cauchy-title">
+      <h2 id="cauchy-title">Cauchy–Schwarz inequality</h2>
+      <div class="grid">
+        <article class="panel">
+          <h3>Proof for real vectors</h3>
+          <p>For y = 0 the inequality holds with equality. For y ≠ 0, set t = (x·y)/∥y∥² and expand the squared norm.</p>
+          <span class="math">0 ≤ ∥x − ty∥² = ∥x∥² − (x·y)²/∥y∥²</span>
+          <p>Multiply by ∥y∥² and take square roots to get |x·y| ≤ ∥x∥∥y∥. Equality holds exactly when x and y are linearly dependent.</p>
+        </article>
+        <article class="panel">
+          <h3>Why Pearson’s r lies in [−1, 1]</h3>
+          <p>For two nonconstant samples, take their centered observation vectors u = (x<sub>i</sub> − x̄)<sub>i</sub> and v = (y<sub>i</sub> − ȳ)<sub>i</sub>.</p>
+          <span class="math">r = (u·v)/(∥u∥∥v∥)</span>
+          <p>Cauchy–Schwarz bounds the absolute value of the numerator by the denominator, so |r| ≤ 1.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="quadratic" aria-labelledby="quadratic-title">
+      <h2 id="quadratic-title">Regression with a parabola</h2>
+      <p class="intro">Fit ŷ = a + bx + cx² by ordinary least squares. The same seven illustrative observations are used for the line and the parabola so their R² values are directly comparable.</p>
+      <div class="grid data-grid">
+        <div class="panel">
+          <h3>Observations and quadratic residuals</h3>
+          <div class="table-wrap">
+            <table aria-label="Observed and quadratic fitted values">
+              <thead><tr><th scope="col">x</th><th scope="col">y</th><th scope="col">ŷ</th><th scope="col">y − ŷ</th></tr></thead>
+              <tbody id="regression-data">
+                <tr><td>−3</td><td>10</td><td>9</td><td>1</td></tr>
+                <tr><td>−2</td><td>4</td><td>5</td><td>−1</td></tr>
+                <tr><td>−1</td><td>2</td><td>3</td><td>−1</td></tr>
+                <tr><td>0</td><td>3</td><td>3</td><td>0</td></tr>
+                <tr><td>1</td><td>6</td><td>5</td><td>1</td></tr>
+                <tr><td>2</td><td>10</td><td>9</td><td>1</td></tr>
+                <tr><td>3</td><td>14</td><td>15</td><td>−1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <figure class="panel">
+          <h3>Line and parabola fitted to Y on X</h3>
+          <canvas id="regression-chart" role="img" aria-label="The seven observations and both least-squares fits. The solid parabola follows the curvature of the data. The dashed straight line misses much of it."></canvas>
+          <figcaption class="legend">
+            <span><i class="line-fit" aria-hidden="true"></i> Fitted straight line</span>
+            <span><i aria-hidden="true"></i> Fitted parabola</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="panel block">
+        <h3>Solving for a, b and c</h3>
+        <p>Let e<sub>i</sub> = y<sub>i</sub> − a − bx<sub>i</sub> − cx<sub>i</sub>². Setting the three derivatives of ∑ e<sub>i</sub>² to zero gives the normal equations.</p>
+        <div class="math math-row">
+          <span>∑ e<sub>i</sub> = 0</span><span>∑ x<sub>i</sub>e<sub>i</sub> = 0</span><span>∑ x<sub>i</sub>²e<sub>i</sub> = 0</span>
+        </div>
+        <p>With at least three distinct x values the columns 1, x and x² are linearly independent, so the least-squares coefficients are unique. In this example the equations become</p>
+        <div class="math math-row">
+          <span>7a + 28c = 49</span><span>28b = 28</span><span>28a + 196c = 280.</span>
+        </div>
+        <p>The middle equation gives b = 1. Subtract four times the first equation from the third to obtain 84c = 84. Substitution then gives a = 3 and c = 1.</p>
+      </div>
+
+      <div class="panel block">
+        <h3>Comparing the coefficient of determination</h3>
+        <p>For an ordinary least-squares fit with an intercept, R² = 1 − SSE/SST, where SSE = ∑(y<sub>i</sub> − ŷ<sub>i</sub>)² and SST = ∑(y<sub>i</sub> − ȳ)². Here ȳ = 7 and SST = 118.</p>
+        <div class="table-wrap">
+          <table class="row-head" aria-label="Straight-line and quadratic regression results">
+            <thead><tr><th scope="col">Model</th><th scope="col">Fitted equation</th><th scope="col">SSE</th><th scope="col">R²</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Line</th><td id="line-equation">ŷ = 7 + x</td><td id="line-sse">90</td><td id="line-r2">0.2373</td></tr>
+              <tr><th scope="row">Parabola</th><td id="curve-equation">ŷ = 3 + x + x²</td><td id="curve-sse">6</td><td id="curve-r2">0.9492</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="block">The raw correlation is r<sub>XY</sub> ≈ <strong id="raw-correlation">0.4871</strong>, so r<sub>XY</sub>² ≈ <strong id="raw-correlation-square">0.2373</strong>. Adding x² accounts for much more of the observed variation because the data curve upward at both ends.</p>
+        <p class="small">In the reverse direction, fitting X on Y gives <span id="reverse-equation">x̂ ≈ 0.1467 − 0.4181y + 0.0422y²</span>, with R² ≈ <span id="reverse-r2">0.3176</span>. This fit minimizes squared errors in x and uses ∑(x<sub>i</sub> − x̄)² as its SST.</p>
+      </div>
+
+      <div class="grid block">
+        <article class="panel">
+          <h3>When R² equals r<sub>XY</sub>²</h3>
+          <p>In simple linear regression with an intercept and nonconstant x and y, the fitted slope is (u·v)/(u·u) for the centered vectors above. The drop in SSE from the mean-only model is (u·v)²/(u·u). Divide by SST = v·v to get R²<sub>linear</sub> = r<sub>XY</sub>².</p>
+          <p>The parabola includes the line as the case c = 0, so its in-sample R² can only increase or stay the same.</p>
+        </article>
+        <article class="panel">
+          <h3>Equality in the quadratic fit</h3>
+          <p>Let q be the residual vector from regressing x² on 1 and x. It is orthogonal to both. If q ≠ 0, the extra part of the quadratic fit is the projection of the centered response v onto q, so</p>
+          <span class="math">R²<sub>quadratic</sub> − r<sub>XY</sub>² = (q·v)²/[(q·q)SST].</span>
+          <p>Equality holds exactly when q·v = 0, or equivalently when the fitted coefficient c = 0. With exactly two distinct x values, x² already lies in the span of 1 and x. The two fits coincide, and multiple sets of quadratic coefficients yield the same fitted values. These comparisons assume nonconstant x and y.</p>
+        </article>
+      </div>
+
+      <div class="result">
+        <h3>Pearson correlation with the fitted values</h3>
+        <p>For either least-squares model with an intercept and nonconstant fitted values, R² = Corr(y, ŷ)². The centered response is the sum of the centered fit (ŷ − ȳ) and the residuals, which are orthogonal. Their squared norms add to SST, and the dot product of the centered response with the centered fit is the squared norm of the fit. This gives Corr(y, ŷ)² = ∑(ŷ<sub>i</sub> − ȳ)²/SST = R². If all fitted values equal ȳ, R² is zero and that correlation is undefined.</p>
+      </div>
+    </section>
+
+    <footer><span>Filippo Ferretti · Statistics · Homework 9</span><a href="#top">Back to top ↑</a></footer>
+  </main>
+  <script id="statistics-core">
+    function simulatePoisson(rate, k, paths, seed) {
+      const modulus = 2147483647;
+      let state = seed;
+      const arrivals = [];
+      const gaps = [];
+      for (let path = 0; path < paths; path++) {
+        let arrival = 0;
+        let gap = 0;
+        for (let j = 0; j < k; j++) {
+          state = (state * 16807) % modulus;
+          const uniform = state / modulus;
+          gap = -Math.log1p(-uniform) / rate;
+          arrival += gap;
+        }
+        arrivals.push(arrival);
+        gaps.push(gap);
+      }
+      return { arrivals, gaps };
+    }
+
+    function gammaDensity(time, shape, rate) {
+      if (time < 0) return 0;
+      const scaled = rate * time;
+      let power = 1;
+      for (let j = 1; j < shape; j++) power *= scaled / j;
+      return rate * Math.exp(-scaled) * power;
+    }
+
+    function sampleMoments(values) {
+      const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+      const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length;
+      return { mean, variance };
+    }
+
+    function histogram(values, timeLimit, bins) {
+      const width = timeLimit / bins;
+      const counts = Array(bins).fill(0);
+      for (const value of values) {
+        counts[Math.min(bins - 1, Math.floor(value / width))]++;
+      }
+      return { width, densities: counts.map(count => count / (values.length * width)) };
+    }
+
+    function predict({ a, b, c }, x) {
+      return a + b * x + c * x * x;
+    }
+
+    function fitRegressions(pairs) {
+      const [sumX, sumY, sumZ] = pairs.reduce(
+        ([sx, sy, sz], [x, y]) => [sx + x, sy + y, sz + x * x], [0, 0, 0]
+      );
+      const meanX = sumX / pairs.length;
+      const meanY = sumY / pairs.length;
+      const meanZ = sumZ / pairs.length;
+      const centered = pairs.map(([x, y]) => [x - meanX, y - meanY, x * x - meanZ]);
+      let xx = 0;
+      let yy = 0;
+      let xy = 0;
+      let xz = 0;
+      for (const [x, y, z] of centered) {
+        xx += x * x;
+        yy += y * y;
+        xy += x * y;
+        xz += x * z;
+      }
+      if (new Set(pairs.map(([x]) => x)).size < 3 || yy === 0) {
+        throw new RangeError("The comparison requires at least three distinct predictors and a nonconstant response.");
+      }
+
+      const linearSlope = xy / xx;
+      const squareSlope = xz / xx;
+      let qy = 0;
+      let qq = 0;
+      for (const [x, y, z] of centered) {
+        const q = z - squareSlope * x;
+        qy += q * y;
+        qq += q * q;
+      }
+
+      const line = { a: meanY - linearSlope * meanX, b: linearSlope, c: 0 };
+      const c = qy / qq;
+      const b = linearSlope - c * squareSlope;
+      const curve = { a: meanY - b * meanX - c * meanZ, b, c };
+      function evaluate(model) {
+        const sse = pairs.reduce((sum, [x, y]) => sum + (y - predict(model, x)) ** 2, 0);
+        return { ...model, sse, r2: 1 - sse / yy };
+      }
+      return { line: evaluate(line), curve: evaluate(curve), r: xy / Math.sqrt(xx * yy), sst: yy };
+    }
+  </script>
+  <script id="page-controls">
+    const byId = id => document.getElementById(id);
+    const rateControl = byId("rate");
+    const indexControl = byId("arrival-index");
+    const gapChart = byId("gap-chart");
+    const timeChart = byId("time-chart");
+    const regressionChart = byId("regression-chart");
+    const paths = 8000;
+    const seed = 2026;
+    const colors = { ink: "#173638", muted: "#4d655f", teal: "#126c62", clay: "#954b33" };
+
+    const tableRows = Array.from(byId("regression-data").rows);
+    const data = tableRows.map(row => Array.from(
+      row.cells, cell => Number(cell.textContent.replace("−", "-"))
+    ).slice(0, 2));
+    const fit = fitRegressions(data);
+    const reverse = fitRegressions(data.map(([x, y]) => [y, x]));
+    const number = value => String(Number(value.toFixed(4))).replace("-", "−");
+    let simulation;
+
+    function niceStep(target) {
+      const scale = 10 ** Math.floor(Math.log10(target));
+      const factor = [1, 2, 2.5, 5, 10].find(candidate => target <= candidate * scale);
+      return factor * scale;
+    }
+
+    function positiveTicks(maximum) {
+      const step = niceStep(maximum / 4);
+      const intervals = Math.ceil(maximum / step);
+      return Array.from({ length: intervals + 1 }, (_, index) => index * step);
+    }
+
+    function plotAxes(canvas, xTicks, yTicks, xLabel, yLabel, xRange = [xTicks[0], xTicks.at(-1)]) {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return null;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const left = 39;
+      const right = width - 15;
+      const top = 23;
+      const bottom = height - 33;
+      const [xMin, xMax] = xRange;
+      const yMin = yTicks[0];
+      const yMax = yTicks.at(-1);
+      const x = value => left + (right - left) * (value - xMin) / (xMax - xMin);
+      const y = value => bottom - (bottom - top) * (value - yMin) / (yMax - yMin);
+
+      ctx.font = "11px system-ui, sans-serif";
+      ctx.fillStyle = colors.muted;
+      ctx.strokeStyle = "#d6e0d5";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (const tick of yTicks) {
+        const position = y(tick);
+        ctx.beginPath();
+        ctx.moveTo(left, position);
+        ctx.lineTo(right, position);
+        ctx.stroke();
+        ctx.fillText(number(tick), left - 6, position);
+      }
+
+      ctx.strokeStyle = "#82988c";
+      ctx.beginPath();
+      ctx.moveTo(left, top);
+      ctx.lineTo(left, bottom);
+      ctx.lineTo(right, bottom);
+      for (const tick of xTicks) {
+        ctx.moveTo(x(tick), bottom);
+        ctx.lineTo(x(tick), bottom + 4);
+      }
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (const tick of xTicks) ctx.fillText(number(tick), x(tick), bottom + 6);
+      ctx.fillText(xLabel, (left + right) / 2, height - 12);
+      ctx.textAlign = "left";
+      ctx.fillText(yLabel, left, 1);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(left, top - 1, right - left + 1, bottom - top + 1);
+      ctx.clip();
+      return { ctx, x, y, xMin, xMax, bottom };
+    }
+
+    function drawCurve(axes, evaluate, color, dash = []) {
+      const { ctx, x, y, xMin, xMax } = axes;
+      const points = 160;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      ctx.moveTo(x(xMin), y(evaluate(xMin)));
+      for (let i = 1; i <= points; i++) {
+        const value = xMin + (xMax - xMin) * i / points;
+        ctx.lineTo(x(value), y(evaluate(value)));
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function drawDistribution(canvas, bins, shape) {
+      const { rate, xTicks } = simulation;
+      const { width, densities } = bins;
+      const peak = gammaDensity((shape - 1) / rate, shape, rate);
+      const yTicks = positiveTicks(Math.max(peak, ...densities) * 1.03);
+      const axes = plotAxes(canvas, xTicks, yTicks, "Time", "Density");
+      if (!axes) return;
+      const { ctx, x, y, bottom } = axes;
+      ctx.fillStyle = "#cde5da";
+      ctx.strokeStyle = "#7ba89a";
+      densities.forEach((value, i) => {
+        if (value === 0) return;
+        const left = x(i * width);
+        const barWidth = x((i + 1) * width) - left - 1;
+        const top = y(value);
+        ctx.fillRect(left, top, barWidth, bottom - top);
+        ctx.strokeRect(left, top, barWidth, bottom - top);
+      });
+      drawCurve(axes, time => gammaDensity(time, shape, rate), colors.teal);
+      ctx.restore();
+    }
+
+    function drawRegression() {
+      const axes = plotAxes(regressionChart, [-3, -2, -1, 0, 1, 2, 3], [0, 4, 8, 12, 16], "X", "Y", [-3.35, 3.35]);
+      if (!axes) return;
+      drawCurve(axes, value => predict(fit.line, value), colors.clay, [6, 4]);
+      drawCurve(axes, value => predict(fit.curve, value), colors.teal);
+      const { ctx, x, y } = axes;
+      for (const [xi, yi] of data) {
+        ctx.beginPath();
+        ctx.arc(x(xi), y(yi), 4, 0, 2 * Math.PI);
+        ctx.fillStyle = colors.ink;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderSimulation() {
+      drawDistribution(gapChart, simulation.gapBins, 1);
+      drawDistribution(timeChart, simulation.timeBins, simulation.k);
+    }
+
+    function updateSimulation() {
+      const rate = Number(rateControl.value);
+      const k = Number(indexControl.value);
+      const { arrivals, gaps } = simulatePoisson(rate, k, paths, seed);
+      const gap = sampleMoments(gaps);
+      const time = sampleMoments(arrivals);
+      const xTicks = positiveTicks(Math.max(...arrivals));
+      const timeLimit = xTicks.at(-1);
+      simulation = { rate, k, xTicks, gapBins: histogram(gaps, timeLimit, 24), timeBins: histogram(arrivals, timeLimit, 24) };
+
+      const values = {
+        "gap-index": k, "time-index": k,
+        "gap-law": "Exponential, rate " + rate, "time-law": "Gamma, shape " + k + ", rate " + rate,
+        "gap-mean": gap.mean.toFixed(4), "gap-var": gap.variance.toFixed(4),
+        "time-mean": time.mean.toFixed(4), "time-var": time.variance.toFixed(4),
+        "gap-mean-ref": (1 / rate).toFixed(4), "gap-var-ref": (1 / rate ** 2).toFixed(4),
+        "time-mean-ref": (k / rate).toFixed(4), "time-var-ref": (k / rate ** 2).toFixed(4)
+      };
+      for (const [id, value] of Object.entries(values)) byId(id).textContent = value;
+      byId("poisson-reading").textContent =
+        "At λ = " + rate + " and k = " + k + ", the mean gap is about " + values["gap-mean"] +
+        " versus " + values["gap-mean-ref"] + " in theory, and the mean arrival time is about " +
+        values["time-mean"] + " versus " + values["time-mean-ref"] + ".";
+      renderSimulation();
+    }
+
+    function equation(model, variable) {
+      let text = number(model.a);
+      for (const [coefficient, term] of [[model.b, variable], [model.c, variable + "²"]]) {
+        const magnitude = number(Math.abs(coefficient));
+        if (magnitude === "0") continue;
+        text += (coefficient < 0 ? " − " : " + ") + (magnitude === "1" ? "" : magnitude) + term;
+      }
+      return text;
+    }
+
+    tableRows.forEach((row, i) => {
+      const [x, y] = data[i];
+      const estimate = predict(fit.curve, x);
+      row.cells[2].textContent = number(estimate);
+      row.cells[3].textContent = number(y - estimate);
+    });
+    byId("line-equation").textContent = "ŷ = " + equation(fit.line, "x");
+    byId("curve-equation").textContent = "ŷ = " + equation(fit.curve, "x");
+    byId("reverse-equation").textContent = "x̂ ≈ " + equation(reverse.curve, "y");
+    byId("line-sse").textContent = number(fit.line.sse);
+    byId("curve-sse").textContent = number(fit.curve.sse);
+    byId("line-r2").textContent = fit.line.r2.toFixed(4);
+    byId("curve-r2").textContent = fit.curve.r2.toFixed(4);
+    byId("reverse-r2").textContent = reverse.curve.r2.toFixed(4);
+    byId("raw-correlation").textContent = fit.r.toFixed(4);
+    byId("raw-correlation-square").textContent = (fit.r ** 2).toFixed(4);
+
+    rateControl.addEventListener("change", updateSimulation);
+    indexControl.addEventListener("change", updateSimulation);
+    const resize = new ResizeObserver(charts => {
+      for (const { target } of charts) {
+        if (target === regressionChart) drawRegression();
+        else if (target === gapChart) drawDistribution(gapChart, simulation.gapBins, 1);
+        else drawDistribution(timeChart, simulation.timeBins, simulation.k);
+      }
+    });
+    updateSimulation();
+    drawRegression();
+    [gapChart, timeChart, regressionChart].forEach(canvas => resize.observe(canvas));
+  </script>
+</body>
+</html>
