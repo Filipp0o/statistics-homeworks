@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Geometric Brownian motion and Ornstein–Uhlenbeck simulations, the multinomial Poisson limit, and Markov and Chebyshev inequalities.">
+  <title>Homework 10 · Stochastic Processes and Probability Bounds</title>
+  <style>
+    :root {
+      --paper: #f5f4ed;
+      --panel: #fffef9;
+      --ink: #173638;
+      --muted: #4d655f;
+      --teal: #126c62;
+      --clay: #954b33;
+      --line: #d6e0d5;
+      --mint: #e5f1e7;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 85px; scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.6 var(--sans); }
+    h1, h2, h3, p, figure { margin: 0; }
+    p + p { margin-top: 9px; }
+    h1, h2 { font: 400 clamp(2.05rem, 3.8vw, 3.1rem)/1.07 var(--serif); letter-spacing: -.042em; }
+    h1 { font-size: clamp(2.58rem, 5.85vw, 4.65rem); line-height: .98; }
+    h1 em { color: var(--teal); font-weight: 400; }
+    h3 { font-size: 1.04rem; line-height: 1.3; margin-bottom: 8px; }
+    a { color: var(--teal); text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+    .wrap { width: min(1110px, calc(100% - 64px)); margin-inline: auto; }
+    .site-header { position: sticky; z-index: 3; top: 0; background: #f5f4edf7; border-bottom: 1px solid var(--line); }
+    .header-inner { min-height: 61px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-size: .71rem; font-weight: 750; letter-spacing: .13em; }
+    .brand span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: white; background: var(--ink); font: italic 18px var(--serif); letter-spacing: 0; }
+    .previous { display: flex; gap: 14px; align-items: center; font-size: .72rem; white-space: nowrap; }
+    .previous a { text-decoration: none; font-weight: 650; }
+    .previous a:hover { text-decoration: underline; }
+    .previous span { color: var(--muted); border-left: 1px solid var(--line); padding-left: 14px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr); align-items: center; gap: clamp(24px, 5vw, 60px); padding: 51px 0 42px; }
+    .kicker { color: var(--teal); font-size: .71rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; margin-bottom: 12px; }
+    .byline { color: var(--muted); font-size: .82rem; margin-top: 17px; }
+    .hero-nav { padding: 17px 22px; background: #193b3d; border-radius: 10px; }
+    .hero-nav a { display: block; color: #f5fbf4; font: 400 clamp(1.05rem, 2.3vw, 1.4rem)/1.22 var(--serif); text-decoration: none; }
+    .hero-nav a + a { margin-top: 9px; border-top: 1px solid #537672; padding-top: 9px; }
+    .hero-nav a:hover { text-decoration: underline; }
+    .section { padding: 33px 0 37px; border-top: 1px solid var(--line); }
+    .section:last-of-type { border-bottom: 1px solid var(--line); }
+    .section h2 { margin-bottom: 12px; }
+    .intro { max-width: 840px; color: var(--muted); margin-bottom: 15px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .panel { min-width: 0; padding: 16px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+    .panel p, .prose { font-size: .9rem; }
+    .block { margin-top: 13px; }
+    .small { color: var(--muted); font-size: .81rem !important; }
+    .math { display: block; font: 400 clamp(1rem, 2.5vw, 1.22rem)/1.47 var(--serif); margin: 7px 0; overflow-wrap: anywhere; }
+    .math:last-child { margin-bottom: 0; }
+    .math sub, .math sup { font-size: .72em; }
+    .math-row { display: flex; flex-wrap: wrap; column-gap: 22px; row-gap: 2px; }
+    .math-row > span { min-width: 0; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .83rem; }
+    th, td { padding: 6px 10px; text-align: center; border-bottom: 1px solid var(--line); }
+    thead { background: #edf2e8; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    .row-head th:first-child { text-align: left; }
+    .simulation-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px; margin-bottom: 11px; }
+    .simulation-bar h3 { margin-bottom: 2px; }
+    button { border: 1px solid #98b3a5; border-radius: 5px; background: var(--panel); color: var(--ink); padding: 7px 12px; min-height: 38px; font: 650 .82rem var(--sans); cursor: pointer; }
+    button:hover { background: var(--mint); }
+    .sample-label { margin-top: 5px; text-align: right; }
+    .comparison { margin-top: 10px; }
+    .limit-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, .75fr); align-items: start; }
+    .process-spec { color: var(--muted); font-size: .82rem !important; }
+    .law { border-left: 2px solid #b1cabe; padding-left: 11px; }
+    .final-row { background: var(--mint); font-weight: 650; }
+    canvas { width: 100%; height: 222px; display: block; margin-top: 3px; }
+    figcaption { margin-top: 6px; color: var(--muted); font-size: .78rem; }
+    .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 15px; }
+    .legend > span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 16px; height: 0; border-top: 2px solid var(--teal); }
+    .legend .mean { border-top: 2px dashed var(--clay); }
+    .result { margin-top: 13px; padding: 13px 17px; background: var(--mint); border-left: 3px solid var(--teal); border-radius: 0 8px 8px 0; }
+    .result p { font-size: .89rem; }
+    .result h3 { margin-bottom: 6px; }
+    footer { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; color: var(--muted); padding: 16px 0 28px; font-size: .75rem; }
+    @media (max-width: 850px) {
+      .wrap { width: calc(100% - 40px); }
+      .previous { gap: 10px; }
+      .previous span { display: none; }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 30px); }
+      .header-inner { min-height: 54px; }
+      .previous a:nth-child(-n+6) { display: none; }
+      .hero, .grid { grid-template-columns: 1fr; }
+      .hero { padding: 31px 0 25px; gap: 19px; }
+      .hero-nav { padding: 14px 17px; }
+      .byline { margin-top: 12px; }
+      .section { padding: 27px 0 32px; }
+      .panel { padding: 13px; }
+      canvas { height: 200px; }
+      table { font-size: .75rem; }
+      th, td { padding: 5px 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      .site-header, .hero-nav, button, footer a { display: none; }
+      .wrap { width: 100%; }
+      .hero { display: block; padding: 0 0 20px; }
+      .panel, .result { break-inside: avoid; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><span aria-hidden="true">ff</span> STATISTICS</a>
+      <nav class="previous" aria-label="Previous homework">
+        <a href="hw1_1_solution.html">HW 1.1</a>
+        <a href="hw1_2_solution.html">HW 1.2</a>
+        <a href="hw2_solution.html">HW 2</a>
+        <a href="hw3_solution.html">HW 3</a>
+        <a href="hw4_solution.html">HW 4</a>
+        <a href="hw5_solution.html">HW 5</a>
+        <a href="hw6_solution.html">HW 6</a>
+        <a href="hw7_solution.html">HW 7</a>
+        <a href="hw8_solution.html">HW 8</a>
+        <a href="hw9_solution.html">HW 9</a>
+        <span>Filippo Ferretti</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <header class="hero">
+      <div>
+        <p class="kicker">Homework 10</p>
+        <h1>Stochastic processes<br><em>&amp; probability bounds</em></h1>
+        <p class="byline">Filippo Ferretti</p>
+      </div>
+      <nav class="hero-nav" aria-label="Homework sections">
+        <a href="#simulation">GBM and mean reversion</a>
+        <a href="#poisson-limit">The multinomial Poisson limit</a>
+        <a href="#inequalities">Markov and Chebyshev</a>
+      </nav>
+    </header>
+
+    <section class="section" id="simulation" aria-labelledby="simulation-title">
+      <h2 id="simulation-title">Two stochastic processes</h2>
+      <p class="intro">The Poisson simulation in Homework 9 used uniform draws to generate exponential waiting times. This version uses the same uniform generator, turns pairs of draws into standard normals, and updates the process values on a fixed time grid.</p>
+
+      <div class="grid">
+        <article class="panel">
+          <h3>Geometric Brownian motion</h3>
+          <span class="math">dG<sub>t</sub> = μG<sub>t</sub> dt + σG<sub>t</sub> dB<sub>t</sub></span>
+          <p>Itô’s formula for log G gives drift μ − σ²/2 and diffusion σ. Integrating over a step of length Δ gives the exact update.</p>
+          <div class="law"><span class="math">G<sub>t+Δ</sub> = G<sub>t</sub> exp[(μ − σ²/2)Δ + σ√Δ Z]</span></div>
+          <p class="process-spec block">G<sub>0</sub> = 1, μ = 0.18, σ = 0.26.</p>
+          <p>The noise acts proportionally to the current level. Starting from a positive value, the whole path stays positive. For this choice of μ, the mean E[G<sub>t</sub>] = G<sub>0</sub>e<sup>μt</sup> grows over time.</p>
+        </article>
+        <article class="panel">
+          <h3>Ornstein–Uhlenbeck process</h3>
+          <span class="math">dY<sub>t</sub> = κ(m − Y<sub>t</sub>) dt + η dB<sub>t</sub></span>
+          <p>The integrating factor e<sup>κt</sup> gives a Gaussian update. Its noise variance is η²∫<sub>0</sub><sup>Δ</sup> e<sup>−2κs</sup> ds.</p>
+          <div class="law"><span class="math">Y<sub>t+Δ</sub> = m + (Y<sub>t</sub> − m)e<sup>−κΔ</sup> + η√[(1 − e<sup>−2κΔ</sup>)/(2κ)] Z</span></div>
+          <p class="process-spec block">Y<sub>0</sub> = 1, m = 2, κ = 1.1, η = 0.50.</p>
+          <p>The drift is positive below m and negative above it. The mean approaches m, while the variance approaches η²/(2κ). Individual paths continue to fluctuate.</p>
+        </article>
+      </div>
+
+      <div class="panel block">
+        <div class="simulation-bar">
+          <div>
+            <h3>Sample trajectories</h3>
+            <p class="small">Four paths per process over six time units, with step Δ = 0.04.</p>
+          </div>
+          <div>
+            <button type="button" id="new-paths">Resimulate paths</button>
+            <p class="small sample-label" id="sample-seed" aria-live="polite">Seed 2026</p>
+          </div>
+        </div>
+        <p>At each time step, Z is standard normal and independent of previous draws. The simulation uses the same standardized draw for each pair of paths to highlight the difference between the two update rules.</p>
+      </div>
+      <div class="grid block">
+        <figure class="panel">
+          <h3>Geometric Brownian motion</h3>
+          <canvas id="gbm-chart" role="img" aria-label="Four simulated geometric Brownian motion paths and the theoretical mean, on the same axes as the Ornstein–Uhlenbeck chart."></canvas>
+          <figcaption class="legend"><span><i aria-hidden="true"></i> Simulated paths</span><span><i class="mean" aria-hidden="true"></i> <span>Mean G<sub>0</sub>e<sup>μt</sup></span></span></figcaption>
+        </figure>
+        <figure class="panel">
+          <h3>Ornstein–Uhlenbeck</h3>
+          <canvas id="ou-chart" role="img" aria-label="Four simulated Ornstein–Uhlenbeck paths and the theoretical mean, on the same axes as the geometric Brownian motion chart."></canvas>
+          <figcaption class="legend"><span><i aria-hidden="true"></i> Simulated paths</span><span><i class="mean" aria-hidden="true"></i> <span>Mean m + (Y<sub>0</sub> − m)e<sup>−κt</sup></span></span></figcaption>
+        </figure>
+      </div>
+      <noscript><p class="small block">Enable JavaScript to draw and resimulate the trajectories.</p></noscript>
+      <p class="prose comparison">In the initial simulation, the geometric Brownian paths spread over a wider range as the mean rises. The Ornstein–Uhlenbeck paths fluctuate around the long-run level m = 2. A shock’s effect on the Ornstein–Uhlenbeck level decays at rate κ, whereas geometric Brownian motion has no fixed level that pulls the process back.</p>
+    </section>
+
+    <section class="section" id="poisson-limit" aria-labelledby="limit-title">
+      <h2 id="limit-title">The multinomial Poisson limit</h2>
+      <p class="intro">In n independent trials, let the probabilities of d rare categories be p<sub>i,n</sub> = λ<sub>i</sub>/n for i = 1, …, d, where each λ<sub>i</sub> is fixed and positive. The remaining category has probability 1 − Λ/n, with Λ = ∑<sub>i</sub> λ<sub>i</sub>. Thus each rare category has fixed expected count λ<sub>i</sub> as n grows.</p>
+      <div class="grid limit-grid">
+        <article class="panel">
+          <h3>Proof from the multinomial probabilities</h3>
+          <p>Write N<sub>i</sub> for the count in rare category i. Fix counts k<sub>1</sub>, …, k<sub>d</sub> and let K = ∑<sub>i</sub> k<sub>i</sub>. The remaining category then has count n − K. Substitute the category probabilities into the multinomial formula to get</p>
+          <span class="math">P(N<sub>1</sub> = k<sub>1</sub>, …, N<sub>d</sub> = k<sub>d</sub>)</span>
+          <span class="math">= [n! / ((n − K)! n<sup>K</sup>)] (1 − Λ/n)<sup>n−K</sup> ∏<sub>i=1</sub><sup>d</sup> (λ<sub>i</sub><sup>kᵢ</sup>/k<sub>i</sub>!).</span>
+          <p>Since K is fixed, the factorial ratio is a product of K factors 1 − j/n for j = 0, …, K − 1 and tends to 1. The middle factor tends to e<sup>−Λ</sup>. The resulting limit is</p>
+          <span class="math">∏<sub>i=1</sub><sup>d</sup> [e<sup>−λᵢ</sup>λ<sub>i</sub><sup>kᵢ</sup>/k<sub>i</sub>!].</span>
+          <p>The limiting masses sum to 1 and factor into Poisson probabilities. Hence the rare-count vector converges in distribution to independent Poisson(λ<sub>i</sub>) variables. With one rare category, this reduces to Binomial(n, λ/n) converging to Poisson(λ).</p>
+        </article>
+        <article class="panel">
+          <h3>A two-category example</h3>
+          <p>Fix λ<sub>1</sub> = 2 and λ<sub>2</sub> = 3. The probability of N<sub>1</sub> = 1 and N<sub>2</sub> = 2 approaches 9e<sup>−5</sup>.</p>
+          <div class="table-wrap">
+            <table class="row-head" aria-label="Multinomial probability approaching the independent Poisson limit">
+              <thead><tr><th scope="col">Trials n</th><th scope="col">P(N<sub>1</sub> = 1, N<sub>2</sub> = 2)</th></tr></thead>
+              <tbody id="limit-example">
+                <tr data-trials="10"><th scope="row">10</th><td>0.050625</td></tr>
+                <tr data-trials="25"><th scope="row">25</th><td>0.058652</td></tr>
+                <tr data-trials="100"><th scope="row">100</th><td>0.060297</td></tr>
+                <tr data-trials="1000"><th scope="row">1,000</th><td>0.060611</td></tr>
+                <tr class="final-row"><th scope="row">Poisson limit</th><td id="limit-value">0.060642</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="inequalities" aria-labelledby="inequalities-title">
+      <h2 id="inequalities-title">Markov’s and Chebyshev’s inequalities</h2>
+      <div class="grid">
+        <article class="panel">
+          <h3>Markov’s inequality</h3>
+          <p>Let X ≥ 0 be a random variable with finite mean and let a &gt; 0. On {X ≥ a}, X is at least a. Outside that event, X is at least zero. Therefore X ≥ a·1<sub>{X ≥ a}</sub> everywhere. Taking expectations gives</p>
+          <span class="math">E[X] ≥ a E[1<sub>{X ≥ a}</sub>] = a P(X ≥ a).</span>
+          <p>Divide by a to obtain the bound.</p>
+          <div class="law"><span class="math">P(X ≥ a) ≤ E[X]/a.</span></div>
+        </article>
+        <article class="panel">
+          <h3>Chebyshev’s inequality</h3>
+          <p>Let X have mean μ and finite variance σ². For t &gt; 0, the event {|X − μ| ≥ t} equals {(X − μ)² ≥ t²}. Apply Markov’s inequality to the nonnegative variable (X − μ)².</p>
+          <div class="law"><span class="math">P(|X − μ| ≥ t) ≤ E[(X − μ)²]/t² = σ²/t².</span></div>
+          <p>For σ &gt; 0, setting t = kσ gives P(|X − μ| ≥ kσ) ≤ 1/k² for every k &gt; 0.</p>
+        </article>
+      </div>
+      <div class="result">
+        <h3>Continuous distributions</h3>
+        <p>The indicator proof applies to discrete and continuous variables. For a nonnegative variable with density f, the Markov step can also be written as ∫<sub>a</sub><sup>∞</sup> f(x) dx ≤ (1/a)∫<sub>a</sub><sup>∞</sup> x f(x) dx ≤ E[X]/a. The same application to the squared deviation gives Chebyshev’s bound.</p>
+      </div>
+    </section>
+
+    <footer><span>Filippo Ferretti · Statistics · Homework 10</span><a href="#top">Back to top ↑</a></footer>
+  </main>
+  <script id="statistics-core">
+    function makeUniform(seed) {
+      const modulus = 2147483647;
+      let state = seed;
+      return () => {
+        state = (state * 16807) % modulus;
+        return state / modulus;
+      };
+    }
+
+    function simulatePaths(seed, settings) {
+      const uniform = makeUniform(seed);
+      const { steps, step, count, initial, mu, sigma, kappa, level, eta } = settings;
+      const gbmDrift = (mu - sigma ** 2 / 2) * step;
+      const gbmNoise = sigma * Math.sqrt(step);
+      const ouDecay = Math.exp(-kappa * step);
+      const ouNoise = eta * Math.sqrt(-Math.expm1(-2 * kappa * step) / (2 * kappa));
+      const gbm = [];
+      const ou = [];
+
+      for (let path = 0; path < count; path++) {
+        const geometric = [initial];
+        const reverting = [initial];
+        for (let j = 0; j < steps; j++) {
+          const normal = Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform());
+          geometric.push(geometric[j] * Math.exp(gbmDrift + gbmNoise * normal));
+          reverting.push(level + (reverting[j] - level) * ouDecay + ouNoise * normal);
+        }
+        gbm.push(geometric);
+        ou.push(reverting);
+      }
+      return { gbm, ou };
+    }
+
+    function exampleProbability(trials) {
+      const ratio = (1 - 1 / trials) * (1 - 2 / trials);
+      return 9 * ratio * Math.exp((trials - 3) * Math.log1p(-5 / trials));
+    }
+  </script>
+  <script id="page-controls">
+    const settings = { steps: 150, step: 0.04, count: 4, initial: 1, mu: 0.18, sigma: 0.26, kappa: 1.1, level: 2, eta: 0.50 };
+    const byId = id => document.getElementById(id);
+    const gbmChart = byId("gbm-chart");
+    const ouChart = byId("ou-chart");
+    const colors = ["#126c62", "#376f89", "#537646", "#756389"];
+    const t = Array.from({ length: settings.steps + 1 }, (_, step) => step * settings.step);
+    const gbmMean = t.map(time => settings.initial * Math.exp(settings.mu * time));
+    const ouMean = t.map(time => settings.level + (settings.initial - settings.level) * Math.exp(-settings.kappa * time));
+    let seed = 2026;
+    let simulation;
+
+    function sharedAxis() {
+      const values = [...simulation.gbm, ...simulation.ou, gbmMean, ouMean].flat();
+      const low = Math.min(0, ...values);
+      const high = Math.max(...values);
+      const target = (high - low) / 4;
+      const scale = 10 ** Math.floor(Math.log10(target));
+      const gap = [1, 2, 2.5, 5, 10].find(factor => factor * scale >= target) * scale;
+      const first = Math.floor(low / gap);
+      const last = Math.ceil(high / gap);
+      return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * gap);
+    }
+
+    function drawPaths(canvas, paths, mean, ticks) {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const left = 37, right = width - 15, top = 23, bottom = height - 33;
+      const end = t.at(-1), min = ticks[0], max = ticks.at(-1);
+      const x = time => left + (right - left) * time / end;
+      const y = value => bottom - (bottom - top) * (value - min) / (max - min);
+      ctx.font = "11px system-ui, sans-serif";
+      ctx.fillStyle = "#4d655f";
+      ctx.strokeStyle = "#d6e0d5";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (const tick of ticks) {
+        const position = y(tick);
+        ctx.beginPath();
+        ctx.moveTo(left, position);
+        ctx.lineTo(right, position);
+        ctx.stroke();
+        ctx.fillText(String(Number(tick.toPrecision(4))), left - 6, position);
+      }
+
+      ctx.strokeStyle = "#82988c";
+      ctx.beginPath();
+      ctx.moveTo(left, top);
+      ctx.lineTo(left, bottom);
+      ctx.lineTo(right, bottom);
+      for (let tick = 0; tick <= end; tick++) {
+        ctx.moveTo(x(tick), bottom);
+        ctx.lineTo(x(tick), bottom + 4);
+      }
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (let tick = 0; tick <= end; tick++) ctx.fillText(String(tick), x(tick), bottom + 6);
+      ctx.fillText("Time", (left + right) / 2, height - 12);
+      ctx.textAlign = "left";
+      ctx.fillText("Process value", left, 1);
+
+      function trace(values, color, width, dash = []) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(x(0), y(values[0]));
+        for (let j = 1; j < values.length; j++) ctx.lineTo(x(t[j]), y(values[j]));
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(left - 1, top - 1, right - left + 2, bottom - top + 2);
+      ctx.clip();
+      paths.forEach((values, i) => trace(values, colors[i], 1.45));
+      trace(mean, "#954b33", 2, [6, 4]);
+      ctx.restore();
+    }
+
+    function render() {
+      const ticks = sharedAxis();
+      drawPaths(gbmChart, simulation.gbm, gbmMean, ticks);
+      drawPaths(ouChart, simulation.ou, ouMean, ticks);
+    }
+
+    function updateSimulation() {
+      simulation = simulatePaths(seed, settings);
+      byId("sample-seed").textContent = "Seed " + seed;
+      render();
+    }
+
+    document.querySelectorAll("#limit-example tr[data-trials]").forEach(row => {
+      row.cells[1].textContent = exampleProbability(Number(row.dataset.trials)).toFixed(6);
+    });
+    byId("limit-value").textContent = (9 * Math.exp(-5)).toFixed(6);
+    byId("new-paths").addEventListener("click", () => {
+      seed += 1;
+      updateSimulation();
+    });
+    updateSimulation();
+    const resize = new ResizeObserver(render);
+    resize.observe(gbmChart);
+    resize.observe(ouChart);
+  </script>
+</body>
+</html>
